@@ -2,7 +2,7 @@
 
 Una gallina dormiva beata nel pollaio e si sveglia nel Giurassico. Salva le uova e salvati la pelle!
 
-**Gioca:** https://lorenzomurru-prog.github.io/coccode/
+**Gioca:** https://lorenzomurru-prog.github.io/Coccode/
 
 ![Anteprima](anteprima.jpg)
 
