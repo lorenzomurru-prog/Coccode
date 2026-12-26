@@ -45,3 +45,7 @@ Per provarlo sul computer serve un piccolo server locale, per esempio `python3 -
 I progressi restano nel browser di chi gioca.
 
 Grafica 3D con [Three.js](https://threejs.org) (licenza MIT), caricato da jsDelivr. Modelli di gallina, T-Rex, raptor e pterodattilo, effetti sonori e musiche generati con Higgsfield, scheletro e animazioni scritti per il gioco.
+
+## Installarlo sul telefono
+
+Apri il gioco e tocca **Scarica l'app**. Dopo la prima apertura funziona anche senza rete. `sw.js` contiene la lista dei file e una versione calcolata dal loro contenuto: va rigenerato quando cambia un file.
