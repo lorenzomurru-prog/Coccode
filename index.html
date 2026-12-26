@@ -1075,7 +1075,7 @@ async function cartolina(){try{await Promise.all([document.fonts.load('60px "Bow
   testo(quanto(modo,G.ris||0),W/2,1083,960,82,p=>`400 ${p}px ${B}`,'#d62a1c');testo(battuta(),W/2,1152,960,42,p=>`700 ${p}px ${F}`,'#2b150c');
   x.fillStyle='#2b150c';x.beginPath();x.roundRect?x.roundRect(40,1200,1000,110,20):x.rect(40,1200,1000,110);x.fill();x.textAlign='left';testo('Battimi!',78,1274,300,54,p=>`400 ${p}px ${B}`,'#ffc526');x.textAlign='right';testo(CASA.replace(/^https?:\/\//,'').replace(/\/$/,''),1002,1268,600,34,p=>`700 ${p}px ${F}`,'#fff6e2');
   return c}
-let fotoF=null,fotoU='';
+let fotoF=null,fotoU='';if(!location.hostname.endsWith('github.io')&&location.hostname!=='localhost'){$('scarica').hidden=true;$('chiudiP').style.gridColumn='1/-1'}
 $('foto').onclick=async()=>{const b=$('foto');b.disabled=true;b.textContent='Tutti in posa…';await new Promise(q=>setTimeout(q,40));
   try{const c=await cartolina(),bl=await new Promise(q=>c.toBlob(q,'image/jpeg',.9));if(fotoU)URL.revokeObjectURL(fotoU);fotoU=URL.createObjectURL(bl);fotoF=new File([bl],'coccode.jpg',{type:'image/jpeg'});$('ph').src=$('scarica').href=fotoU;$('manda').textContent='Condividi la sfida';$('posta').hidden=false;$('manda').focus({preventScroll:true})}catch(e){console.error(e)}
   b.disabled=false;b.textContent='Cartolina: sfida un amico'};
