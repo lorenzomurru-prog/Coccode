@@ -1092,7 +1092,7 @@ function disegna(){
 qualita(mem.gra===1?0:mem.gra===2?3:mem.q||0);{let i=0;while(i<5&&mem.liv[i])i++;ind=i}costruisci(LIVELLI[ind]);costruito='avventura'+ind+LIVELLI[ind].seme;azzera();misura();G.tt=0;
 function qualita(n){n=clamp(n,0,3);if(n===qua)return;qua=n;rPr.dispose();rPr=rt(4,4,QU().aa,true);for(const q of pezzi)if(q.fine)q.count=Math.ceil(q.tot*QU().veg);misura()}
 /* ---------- app da installare sul telefono ---------- */
-const SITO='https://lorenzomurru-prog.github.io/Coccode/',inSito=location.hostname.endsWith('github.io')||location.hostname==='localhost',inApp=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true;
+const SITO='https://lorenzomurru-prog.github.io/Coccode/',inSito=location.hostname.endsWith('github.io')||location.hostname==='localhost',inApp=matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen) and (pointer:coarse)').matches||navigator.standalone===true;
 let invito=null;$('installa').hidden=inApp;
 if(inSito&&'serviceWorker'in navigator){let vecchio=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(q=>{const pronto=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&G.fase==='titolo'&&$('menu').hidden)w.postMessage('subito')});pronto(q.installing);q.addEventListener('updatefound',()=>pronto(q.installing))}).catch(()=>{});
   // versione nuova pronta: ricarica solo se si e' ancora nella schermata iniziale
