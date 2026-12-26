@@ -15,6 +15,13 @@ Una gallina dormiva beata nel pollaio e si sveglia nel Giurassico. Salva le uova
 
 Tre difficoltà: Pulcino, Gallina, Gallo.
 
+## Sorprese lungo la strada
+
+- **Rapimento:** se uno pterodattilo ti prende, beccalo a tempo e atterra in groppa
+- **Triceratopo con la sella:** salici e sfonda tutto
+- **Duello con il T-Rex:** nei livelli 5 e 6, attiralo sotto i meteoriti
+- **Guardaroba:** cinque cappelli da sbloccare con le stelle
+
 ## Comandi
 
 | | Telefono | Computer |
@@ -31,10 +38,10 @@ Il gioco è in `index.html`, senza passaggi di compilazione: GitHub Pages lo ser
 - `TEMI` e `VEG`: luci, colori e vegetazione di ogni zona
 - `REG` e `DIFF`: velocità, salto, difficoltà
 
-I modelli scolpiti di gallina, T-Rex e raptor sono in `modelli.json`, con le texture `h.jpg`, `t.jpg`, `r.jpg` e `c.jpg`. Se non si caricano, il gioco usa le versioni generate dal codice.
+I modelli scolpiti di gallina, T-Rex, raptor e pterodattilo sono in `modelli.json`, con le texture `h.jpg`, `t.jpg`, `r.jpg`, `c.jpg` e `p.jpg`; effetti e musiche sono in `suoni/`. Se non si caricano, il gioco usa le versioni generate dal codice.
 
 Per provarlo sul computer serve un piccolo server locale, per esempio `python3 -m http.server`.
 
 I progressi restano nel browser di chi gioca.
 
-Grafica 3D con [Three.js](https://threejs.org) (licenza MIT), caricato da jsDelivr. Modelli di gallina, T-Rex e raptor generati con Higgsfield, scheletro e animazioni scritti per il gioco.
+Grafica 3D con [Three.js](https://threejs.org) (licenza MIT), caricato da jsDelivr. Modelli di gallina, T-Rex, raptor e pterodattilo, effetti sonori e musiche generati con Higgsfield, scheletro e animazioni scritti per il gioco.
