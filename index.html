@@ -1094,7 +1094,7 @@ function qualita(n){n=clamp(n,0,3);if(n===qua)return;qua=n;rPr.dispose();rPr=rt(
 /* ---------- app da installare sul telefono ---------- */
 const SITO='https://lorenzomurru-prog.github.io/Coccode/',inSito=location.hostname.endsWith('github.io')||location.hostname==='localhost',inApp=matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen) and (pointer:coarse)').matches||navigator.standalone===true;
 let invito=null;$('installa').hidden=inApp;
-if(inSito&&'serviceWorker'in navigator){let vecchio=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(q=>{const pronto=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&G.fase==='titolo'&&$('menu').hidden)w.postMessage('subito')});pronto(q.installing);q.addEventListener('updatefound',()=>pronto(q.installing))}).catch(()=>{});
+if(inSito&&'serviceWorker'in navigator){let vecchio=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(q=>{const vai=w=>{if(w&&vecchio&&G.fase==='titolo'&&$('menu').hidden)w.postMessage('subito')},pronto=w=>{if(!w)return;if(w.state==='installed')vai(w);else w.addEventListener('statechange',()=>{if(w.state==='installed')vai(w)})};pronto(q.waiting);pronto(q.installing);q.addEventListener('updatefound',()=>pronto(q.installing))}).catch(()=>{});
   // versione nuova pronta: ricarica solo se si e' ancora nella schermata iniziale
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(vecchio&&G.fase==='titolo'&&$('menu').hidden&&$('guida').hidden)location.reload();vecchio=true})}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{$('installa').hidden=true;$('guida').hidden=true});
