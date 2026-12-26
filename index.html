@@ -262,17 +262,21 @@ const gruppo=(p,...f)=>{const g=new T.Group();g.position.set(...p);if(f.length)g
 
 /* ---------- modelli scolpiti (modelli.json + texture); se mancano restano quelli generati dal codice ---------- */
 const MOD=await(async()=>{try{
-  const q=await fetch('modelli.json');if(!q.ok)return{};const D=await q.json(),L_=new T.TextureLoader(),im=n=>L_.loadAsync(n+'.jpg').then(t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t}),[t,r_,h_,c,p_]=await Promise.all(['t','r','h','c','p'].map(im));
+  const q=await fetch('modelli.json');if(!q.ok)return{};const D=await q.json(),L_=new T.TextureLoader(),im=n=>L_.loadAsync(n+'.jpg').then(t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t}),[t,r_,h_,c,p_,...nq]=await Promise.all(['t','r','h','c','p','k','s','a','b'].map(im));
   const byte=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer},o={};
   for(const k in D){const d=D[k],g=new T.BufferGeometry(),P=new Int16Array(byte(d.p)),F=new Float32Array(P.length);for(let i=0;i<P.length;i++)F[i]=P[i]/32767*d.e;
     g.setAttribute('position',new T.BufferAttribute(F,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(byte(d.n)),3,true));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(byte(d.uv)),2,true));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(byte(d.si)),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(byte(d.sw)),4,true));g.setIndex(new T.BufferAttribute(new Uint16Array(byte(d.i)),1));o[k]={g,ossa:d.ossa}}
   const mt=(m,f)=>{const x=new T.MeshStandardMaterial({map:m,roughness:.68,side:T.DoubleSide,envMapIntensity:.7});x.color.setScalar(f);orlo(x,0xffd9a0,.35);return x};
-  o.t.m=mt(t,1.45);o.r.m=mt(r_,1.45);o.h.m=mt(h_,1.8);o.p.m=mt(p_,1.6);o.c={g:o.r.g,ossa:o.r.ossa,m:mt(c,1.3)};return o}catch(e){return{}}})();
+  o.t.m=mt(t,1.45);o.r.m=mt(r_,1.45);o.h.m=mt(h_,1.8);o.p.m=mt(p_,1.6);['k','s','a','b'].forEach((k,i)=>o[k].m=mt(nq[i],[1.5,1.45,1.55,1.7][i]));o.c={g:o.r.g,ossa:o.r.ossa,m:mt(c,1.3)};return o}catch(e){return{}}})();
 // scheletro nuovo per ogni animale, forma condivisa. Le ossa hanno i nomi che usano le animazioni
 function scolpito(k){const M=MOD[k],g=new T.Group(),O={},bo=[],inv=[],pos={};
   for(const {n,p,o} of M.ossa){const b=new T.Bone(),q=p?pos[p]:[0,0,0];pos[n]=o;b.position.set(o[0]-q[0],o[1]-q[1],o[2]-q[2]);
     if(n==='mas'){const f=new T.Group();f.position.copy(b.position);b.position.set(0,0,0);f.rotation.x=.66;f.add(b);O[p].add(f)}else(p?O[p]:g).add(b);O[n]=b;bo.push(b);inv.push(new T.Matrix4().makeTranslation(-o[0],-o[1],-o[2]))}
   const m=new T.SkinnedMesh(M.g,M.m);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m);m.bind(new T.Skeleton(bo,inv),new T.Matrix4());g.pelle=m;return[g,O]}
+
+// i quattro giganti a quattro zampe
+function quadrupede(k){const [g,O]=scolpito(k);g.gambe=[0,1,2,3].map(i=>{const a=O['an'+i];a.fase=[0,PI,PI,0][i];return a});g.su=O.su;g.testa=O.testa;g.coda=O.coda;return g}
+const QUAD={trike:'k',stego:'s',anky:'a'};
 
 /* ---------- T-Rex ---------- */
 const rA=col(0x4b5a2a),rB=col(0x232b18),rC=col(0xd9b877),rR=col(0xa8431f);
@@ -313,6 +317,7 @@ function muoviRex(r,f,corsa,bocca,t){
 const sA=col(0x7d8468),sB=col(0x46503f),sC=col(0xd6c49c);
 const pelleS=(s,t,P)=>{const c=sA.clone();c.lerp(sB,.75*liscio(.42,.62,rum(P.z*.8+s*1.2+5,P.y*.7+s)));c.lerp(sC,liscio(-.15,-.85,s));return c.multiplyScalar(.75+.5*rum(P.z*1.7+s*2,P.y*1.7+3))};
 function faiSauro(){
+  if(MOD.b){const g=quadrupede('b');g.zampe=g.gambe;g.gambe=null;g.zampe.forEach(l=>{l.lx=l.position.x;l.lz=l.position.z;l.y0=l.position.y});return g}
   const g=new T.Group();
   g.add(mesh(corpo([[0,3.6,17,.05],[0,4.6,13,.35],[0,6.6,8.5,.95],[0,8.2,4.5,2,2.2],[0,8.3,0,2.7,3],[0,9.2,-4.2,2.2,2.6],[0,12,-7.4,1.05,1.2],[0,15.5,-9.6,.72,.8],[0,18.4,-11.4,.55,.6],[0,19,-12.6,.5]],54,18,pelleS),mPelle));
   g.add(mesh(corpo([[0,19,-11.9,.4],[0,19.3,-12.8,.72,.7],[0,18.9,-14,.55,.42],[0,18.7,-14.7,.15]],12,12,pelleS),mPelle));
@@ -353,10 +358,12 @@ const SPECIE={
   coda:{p:[0,1,1.9],l:[[corpo([[0,0,-.2,.42,.36],[0,-.15,1.5,.26],[0,-.25,3.3,.2]],14,12,P),mPelle],[unisci([palla(0x4a3226,[-.38,-.2,3.6],[.55,.42,.6]),palla(0x4a3226,[.38,-.2,3.6],[.55,.42,.6]),palla(0x5b4030,[0,-.15,3.95],[.4,.34,.35])]),mOpaco]]},
   gambe:[[-.95,.85,-1.2],[.95,.85,-1.2],[-.95,.85,1],[.95,.85,1]],gG:[[corpo([[0,.2,0,.34],[0,-.4,0,.3],[0,-.82,0,.33],[0,-.85,0,.3]],8,10,P),mPelle]]}}};
 const specieFatte={};
-function dino(nome,k=1){if(MOD.r&&(nome==='raptor'||nome==='compi')){const [g,O]=scolpito(nome==='raptor'?'r':'c');g.gambe=[0,1].map(i=>{const a=O['an'+i];a.fase=i*PI;a.gin=O['gin'+i];return a});g.su=O.su;g.testa=O.testa;g.coda=O.coda;g.scale.setScalar(k);return g}
+function dino(nome,k=1){if(MOD[QUAD[nome]]){const g=quadrupede(QUAD[nome]);g.scale.setScalar(k);return g}
+ if(MOD.r&&(nome==='raptor'||nome==='compi')){const [g,O]=scolpito(nome==='raptor'?'r':'c');g.gambe=[0,1].map(i=>{const a=O['an'+i];a.fase=i*PI;a.gin=O['gin'+i];return a});g.su=O.su;g.testa=O.testa;g.coda=O.coda;g.scale.setScalar(k);return g}
  const d=specieFatte[nome]??=SPECIE[nome](),g=new T.Group(),su=new T.Group(),m=l=>l.map(([q,mt])=>mesh(q,mt));g.add(su);if(d.piume===true){const b=d.corpo[0][0],c=d.coda.l[0][0],f=(t,y,k)=>y>-.1?[.26,.045,k>.5?0x7a3414:0x3a1d16,k>.8?0x2aa5a8:0xc4702e,.1,2]:null;d.piume=[unisci(piumaggio(b,20,14,2,19,2,f)),unisci([-1,1].flatMap(x=>Array.from({length:7},(_,i)=>posa(penna(.42,.05,0x3a1d16,i%2?0x1f8a94:0xb5622a,.02,3),V(x*.05,.12+i*.02,1.1+i*.15),V(0,1,0),V(x*.8,0,1)))))]}if(d.piume){su.add(mesh(d.piume[0],mPiuma));g.pc=mesh(d.piume[1],mPiuma)}su.add(...m(d.corpo));
  for(const n of['testa','coda'])if(d[n]){g[n]=gruppo(d[n].p,...m(d[n].l));su.add(g[n])}if(g.pc)g.coda.add(g.pc)
  g.gambe=d.gambe.map((p,i)=>{const a=gruppo(p,...m(d.gG));a.fase=d.gin?i*PI:[0,PI,PI,0][i];if(d.gin){a.gin=gruppo(d.gin,...m(d.stinco));a.add(a.gin)}g.add(a);return a});g.su=su;g.scale.setScalar(k);return g}
+const collo=(g,t)=>{if(g.testa){g.testa.rotation.y=sin(t*.55)*.22;g.testa.rotation.x=sin(t*.8)*.05;g.coda.rotation.y=sin(t*.9)*.2}};
 function passoD(g,f,amp){for(const a of g.gambe){const p=f+a.fase;a.rotation.x=sin(p)*amp;if(a.gin)a.gin.rotation.x=(max(0,cos(p))*-1.3)*amp}g.su.position.y=abs(sin(f))*.07*(amp>.1?1:0);if(g.coda)g.coda.rotation.y=sin(f*.5)*.22;if(g.testa)g.testa.rotation.x=sin(f*2)*.06}
 
 /* ---------- piume ---------- */
@@ -618,7 +625,7 @@ const CAPPELLI=[{n:'Nessuno',s:0,f:()=>[]},
 const cappello=gruppo([-.045,1.6,-.27]);cappello.rotation.x=-.1;stile.add(cappello);
 const stelleTot=()=>Object.values(mem.liv).reduce((a,q)=>a+q.s,0);
 function metteCappello(){cappello.clear();const c=CAPPELLI[mem.cap||0];if(c&&stelleTot()>=c.s)c.f().forEach(m=>cappello.add(m))}
-function sellaM(){const g=new T.Group();g.add(sf(mt1(0x8a2a1a,.6),[0,4.15,.1],[1.15,.2,1.05]),sf(mt1(0xd9a531,.35,.6),[0,4.22,.1],[.8,.2,.75]));return g}
+function sellaM(){const g=new T.Group();g.add(sf(mt1(0x8a2a1a,.6),[0,MOD.k?4.42:4.15,.1],[1.15,.24,1.05]),sf(mt1(0xd9a531,.35,.6),[0,MOD.k?4.52:4.22,.1],[.8,.2,.75]));return g}
 const cavallo=gruppo([0,0,0]);{const d=dino('trike',1.35);cavallo.d=d;cavallo.add(d,sellaM());cavallo.visible=false;scena.add(cavallo)}
 const rapitore=faiPtero(1.75);rapitore.visible=false;scena.add(rapitore);const stormo=Array.from({length:3},()=>{const g=faiPtero(.95);g.visible=false;g.d=-99;scena.add(g);return g});
 const metBoss=new T.Mesh(gMeteora,mMeteora),segBoss=new T.Mesh(ombraG,mOmbra());metBoss.scale.setScalar(1.9);metBoss.visible=false;scena.add(metBoss,segBoss);
@@ -820,7 +827,7 @@ function muoviDino(o,d,dt,t){
   if(o.volo){o.volo+=dt;g.position.y=o.volo*11-o.volo*o.volo*7;g.position.x+=(o.pu>=G.u?1:-1)*11*dt;g.position.z-=17*dt;g.rotation.x+=9*dt;g.rotation.z+=6*dt;return}
   const corre=G.fase==='corsa',terra=(u,s)=>abs(u)>10?quota(u,s):0;let ps=o.s,pu=o.u,py=0,ry=0;
   if(o.tipo==='raptor'){if(o.lock==null)o.lock=G.u;if(d>10&&corre)o.lock=lerp(o.lock,G.u,1-Math.exp(-6*dt));const k=clamp(d,-30,26);pu=o.u*(k*.58)+clamp(o.lock,-LARGO,LARGO);py=terra(pu,ps)+(k<4.5&&k>-3?sin((4.5-k)/7.5*PI)*.55:0);ry=o.u*PI/2-o.u*.25;const m=d<26&&corre;passoD(g,m?t*17:t,m?.95:.05);if(m&&!o.grido){o.grido=true;S.strillo()}if(!m)g.rotation.y=ry}
-  if(o.tipo==='trike'){const k=min(d,44);ps=o.s+k*.62;ry=PI;const m=d<44&&corre;passoD(g,m?t*13:t*2,m?.6:.08);g.testa.rotation.x=m?.28:sin(t*2)*.1;if(m&&!o.grido){o.grido=true;S.muggito()}if(m&&d>-5&&Math.random()<.5)polvere(V(cx(ps)+pu,.3,-ps-2.5),1,2,1,1,.8)}
+  if(o.tipo==='trike'){const k=min(d,44);ps=o.s+k*.62;ry=PI;const m=d<44&&corre;passoD(g,m?t*13:t*2,m?.6:.08);g.testa.rotation.x=m?(MOD.k?-.2:.28):sin(t*2)*.1;if(m&&!o.grido){o.grido=true;S.muggito()}if(m&&d>-5&&Math.random()<.5)polvere(V(cx(ps)+pu,.3,-ps-2.5),1,2,1,1,.8)}
   if(o.tipo==='stego'){const k=clamp(d,-40,60);pu=o.u*(-2.6-k*.2);py=terra(pu,ps);ry=-PI/2*o.u;passoD(g,t*5,.4)}
   if(o.tipo==='anky'){pu=o.u*6.2;const b=-o.u*PI/2,f=sin(t*2.5+o.s)*1.05;ry=b;passoD(g,t,.05);g.coda.rotation.y=f;o.ang=b+f}
   if(o.tipo==='ptero'){const k=min(d,60),q=clamp(k/28,0,1);ps=o.s+k*.9;py=1.5+Math.pow(q,1.5)*15+(k<0?-k*.55:0);ry=PI;batti(g,q>.05&&q<.9?-.1+sin(t*3)*.08:sin(t*11)*.5);o.om.visible=true;metti(o.om,ps,pu,.07);const w=lerp(2.6,1.2,q);o.om.scale.set(w*1.3,1,w*.8);o.om.material.opacity=d<44&&d>-6?.6*(1-q*.6):0;if(d<30&&corre&&!o.grido){o.grido=true;S.ptero()}}
@@ -868,7 +875,7 @@ function anima(dt){
      else{const n=liscio(-6.2,-6.08,a)*(1-liscio(-5.95,-5.6,a));T_.rotation.x=-.08+n*.24;T_.rotation.z=.09;T_.rotation.y=-.25*liscio(-2.6,-2.2,a)*(1-liscio(-.8,-.2,a));ferma(.05);g.rotation.y=-.12+sin(t*.9)*.05;g.su.scale.set(1.03,1.02,1.03)}}
    else if(a>0&&(corre||G.fase==='titolo')&&Math.random()<dt*4.5){brace.getWorldPosition(vT);vT.y+=.1;polvere(vT,1,.12,G.fase==='titolo'?.055:.1,.7,1.1,0xe4e0d8)}}
   // in sella al triceratopo
-  cavallo.visible=G.monta>0&&corre;if(cavallo.visible){metti(cavallo,s+.2,G.u,G.y);cavallo.rotation.y=gallina.rotation.y;passoD(cavallo.d,t*17,.75);gallina.position.y+=3.55+abs(sin(t*17))*.12;gallina.zampe.forEach(z=>z.rotation.x=-.9);if(Math.random()<.6)polvere(V(cx(s-2)+G.u,.4,-s+2),1,3,.9,1.6,.8)}
+  cavallo.visible=G.monta>0&&corre;if(cavallo.visible){metti(cavallo,s+.2,G.u,G.y);cavallo.rotation.y=gallina.rotation.y;passoD(cavallo.d,t*17,.75);gallina.position.y+=(MOD.k?3.92:3.55)+abs(sin(t*17))*.12;gallina.zampe.forEach(z=>z.rotation.x=-.9);if(Math.random()<.6)polvere(V(cx(s-2)+G.u,.4,-s+2),1,3,.9,1.6,.8)}
   // in volo tra gli artigli, poi in groppa
   if(G.fase==='volo'){const w=G.vo,su=w.esito==='vinto',giu=w.esito==='perso',al=w.alt,k=su?liscio(0,.45,w.tf):0,bk=clamp((G.vu||0)*-.05,-.5,.5);rapitore.visible=true;rapitore.via=0;
     metti(rapitore,s+(giu?w.tf*9:0),G.u,giu?rapitore.position.y+7*dt:al+3.4+(w.t<.5?(1-w.t*2)*3:0));rapitore.rotation.set(su?.12:0,-Math.atan(dcx(s)),bk+(w.male>0?sin(t*60)*.25:0));batti(rapitore,sin(t*(w.male>0?22:su?6:9))*.55);if(rapitore.testa)rapitore.testa.rotation.set(su?.2:w.male>0?.5:sin(t*3)*.1,su?0:sin(t*2)*.2,0);
@@ -913,12 +920,12 @@ function anima(dt){
   // oggetti animati
   for(const o of oggetti)if(o.lista&&(o.s-s>=72||o.s-s<-16))o.lista.forEach(m=>m.g.visible=false);
   for(const o of oggetti)if(DINI.includes(o.tipo))muoviDino(o,o.s-s,dt,t);else if(o.g){const d=o.s-s;o.g.visible=d<150&&d>-60&&!(o.tipo==='sella'&&o.fatto);if(o.d3&&d<80)passoD(o.d3,t*2,.06)}
-  for(const g of branchi){g.visible=g.s-s<(g.gambe?95:140)&&g.s-s>-40;if(g.visible){if(g.gambe)passoD(g,t*2+g.f,.1);else g.rotation.z=sin(t*.7+g.f)*.012}}
+  for(const g of branchi){g.visible=g.s-s<(g.gambe?95:140)&&g.s-s>-40;if(g.visible){if(g.gambe)passoD(g,t*2+g.f,.1);else{g.rotation.z=sin(t*.7+g.f)*.012;collo(g,t+g.f)}}}
   for(const o of oggetti){const d=o.s-s;if(d>150||d<-60)continue;
     if(o.tipo==='pepe'&&!o.fatto){o.uv.rotation.y=t*3;o.uv.position.y=.35+sin(t*4)*.12}
     if(o.tipo==='uovo'&&!o.fatto){o.uv.rotation.z=sin(t*9+o.s)*.13*(d<20?1:.3);const k=1+.15*sin(t*4);o.an.scale.set(k,1,k)}
     if(o.lista)o.lista.forEach((m,i)=>{m.g.visible=!m.fatto&&d<72&&d>-16;m.g.rotation.y=t*2.4+i;m.g.position.y=.3+sin(t*3+i)*.1});
-    if(o.tipo==='sauro'){if(d<62&&(corre||fine))o.U+=o.d*3*dt;o.f+=dt*2.1;const mu=d<62&&corre?1:.25;o.g.position.x=cx(o.s)+o.U;o.g.zampe.forEach(z=>{const p=o.f+z.fase;z.alt=max(0,sin(p))*1.7*mu;z.position.y=7.6+z.alt;z.rotation.x=cos(p)*.13*mu;const giu=sin(p)>0;if(z.su&&!giu&&corre&&abs(d)<34){S.passo(.4);G.scossa=max(G.scossa,.12);polvere(V(cx(o.s)+o.U-o.d*z.lz,.3,-o.s+o.d*z.lx),7,5,.9,1.2,.9)}z.su=giu})}
+    if(o.tipo==='sauro'){if(d<62&&(corre||fine))o.U+=o.d*3*dt;o.f+=dt*2.1;const mu=d<62&&corre?1:.25;o.g.position.x=cx(o.s)+o.U;collo(o.g,t+o.s);o.g.zampe.forEach(z=>{const p=o.f+z.fase;z.alt=max(0,sin(p))*1.7*mu;z.position.y=(z.y0??7.6)+z.alt;z.rotation.x=cos(p)*.13*mu;const giu=sin(p)>0;if(z.su&&!giu&&corre&&abs(d)<34){S.passo(.4);G.scossa=max(G.scossa,.12);polvere(V(cx(o.s)+o.U-o.d*z.lz,.3,-o.s+o.d*z.lx),7,5,.9,1.2,.9)}z.su=giu})}
     if(o.tipo==='bomba'&&o.tb>=0&&o.tb<3){o.tb+=dt;const k=min(1,o.tb/1.05);if(o.tb<1.05){o.om.material.opacity=.25+k*.55;o.om.scale.set(1+k*.9,1,1+k*.9);metti(o.pa,o.s,o.u,lerp(34,.3,k));o.pa.position.x+=(1-k)*9;o.pa.rotation.x=t*7;fuoco(o.pa.position,2,1,1.1,.6,.45)}
       else if(!o.fatto){o.fatto=true;G.scossa=.35;scoppio(V(cx(o.s)+o.u,.4,-o.s),1);S.boom();o.om.material.opacity=.8;if(corre&&hypot(o.s-G.s,o.u-G.u)<2.3&&G.y<1.8)colpito('Meteorite!')}
       else if(corre&&hypot(o.s-G.s,o.u-G.u)<1.05&&G.y<.8)colpito('Brucia!')}
@@ -982,7 +989,7 @@ function passata(m,da,a){m.uniforms.a.value=da.texture;quadro.material=m;ren.set
 function disegna(){
   nF++;ren.shadowMap.needsUpdate=nF%QU().om===0;const sp=G.fase==='corsa'&&RS[2]>0&&!LV.vendetta&&!G.boss;
   ren.setRenderTarget(post?rPr:null);ren.clear();ren.render(scena,cam);
-  if(sp&&post&&nF%QU().sp===0){const s=G.s,pv=pezzi.filter(q=>q.visible&&(q.fine||q.da>s));pv.forEach(q=>q.visible=false);const v=morso.visible,gv=gallina.visible,cp=cupola.position.clone();camR.position.set(cx(s)+G.u*.8,2.8,-s-1.4);camR.lookAt(cx(s-14)+G.u*.45,4.1,-s+14);cupola.position.copy(camR.position);morso.visible=gallina.visible=false;ren.setRenderTarget(rS);ren.clear();ren.render(scena,camR);pv.forEach(q=>q.visible=true);morso.visible=v;gallina.visible=gv;cupola.position.copy(cp)}
+  if(sp&&post&&nF%QU().sp===0){const s=G.s,pv=pezzi.filter(q=>q.visible&&(q.fine||q.da>s));pv.forEach(q=>q.visible=false);const v=morso.visible,gv=gallina.visible,cv_=cavallo.visible,cp=cupola.position.clone();camR.position.set(cx(s)+G.u*.8,2.8,-s-1.4);camR.lookAt(cx(s-14)+G.u*.45,4.1,-s+14);cupola.position.copy(camR.position);morso.visible=gallina.visible=cavallo.visible=false;ren.setRenderTarget(rS);ren.clear();ren.render(scena,camR);pv.forEach(q=>q.visible=true);morso.visible=v;gallina.visible=gv;cavallo.visible=cv_;cupola.position.copy(cp)}
   if(!post)return;
   const W=rB1.width,H=rB1.height,d=mBl.uniforms.d.value;passata(mBr,rPr,rB1);for(const k of[1,2.4]){d.set(k/W,0);passata(mBl,rB1,rB2);d.set(0,k/H);passata(mBl,rB2,rB1)}
   mFi.uniforms.ve.value=fermo?0:G.fase==='corsa'&&(G.turbo>0)?.01*min(1,G.turbo):G.lento>0?.008:0;mFi.uniforms.b.value=rB1.texture;mFi.uniforms.s.value=rS.texture;{const q=cam.position.clone().addScaledVector(sunU.value,500).project(cam),fr=cam.getWorldDirection(V(0,0,0)).dot(sunU.value);mFi.uniforms.g.value.set(q.x*.5+.5,q.y*.5+.5,QU().rag&&fr>0&&G.fase!=='storia'?fr*clamp(1.6-max(abs(q.x),abs(q.y))*.7,0,1):0)}
