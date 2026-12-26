@@ -43,6 +43,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #ritmo p{position:absolute;left:0;right:0;bottom:-34px;margin:0;text-align:center;font-weight:700}
 #vita{position:absolute;left:50%;translate:-50% 0;top:-6px;display:flex;gap:6px}#vita u,#duello i{width:22px;height:10px;border-radius:6px;background:var(--rosso)}#vita u.no,#duello i.no{background:#2b150c99}
 #duello{position:absolute;top:22px;left:50%;translate:-50% 0;display:flex;gap:8px;align-items:center;background:#2b150cd0;border-radius:18px;padding:10px 18px;font-weight:700;white-space:nowrap}#duello i{width:34px;height:14px}
+#lancia{position:absolute;right:14px;bottom:52px;width:78px;height:78px;padding:0;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(closest-side,#2b150ce6 82%,#0000 84%),conic-gradient(var(--tuorlo) calc(var(--p,0)*1%),#2b150c99 0);display:grid;place-items:center}
+#lancia svg{width:34px}#lancia b{position:absolute;right:-2px;top:-4px;min-width:28px;height:28px;border-radius:14px;background:var(--rosso);font:700 16px/28px Figtree,sans-serif;text-shadow:none}
+#lancia.no svg{opacity:.35}#lancia.no b{background:#6b5348}#lancia:active{scale:.93}
+#specchio.grande{top:112px;width:min(78vw,460px);border-color:var(--tuorlo)}
 #rosso{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 90px 30px #e01b0c}
 </style>
 <div id="hud" hidden>
@@ -55,6 +59,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   </div>
   <div id="msg" aria-live="polite"></div>
   <div id="via"><i id="barra"></i></div>
+  <button id="lancia" aria-label="Lancia un uovo"><svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#fff4df" d="M12 1c5 0 10 9 10 17a10 11 0 0 1-20 0C2 10 7 1 12 1z"/><circle cx="9" cy="12" r="1.6" fill="#c98b5a"/><circle cx="15" cy="19" r="2" fill="#c98b5a"/></svg><b id="nu">1</b></button>
   <div id="ritmo" hidden><b></b><i></i><span id="vita"></span><p>Tocca quando il cerchio si chiude</p></div>
   <div id="duello" hidden><span>T&#8209;Rex</span><i></i><i></i><i></i></div>
 </div>
@@ -81,7 +86,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div><h1>Coccodè!</h1><p>Dormiva beata nel pollaio.<br>Si è svegliata nel Giurassico.</p></div>
   <div class="giu"><button id="gioca" class="go" disabled>Carico la valle…</button>
   <button id="apri" class="alt">Livelli e modalità</button>
-  <p id="aiuto">Salva le uova e salvati la pelle! Trascina il dito per spostarti, tocca per saltare. Peperoncino e triceratopo con la sella travolgono tutti.</p></div>
+  <p id="aiuto">Salva le uova e salvati la pelle! Trascina il dito per spostarti, tocca per saltare. Col mais fai le uova bomba: tirale in faccia al T-Rex.</p></div>
 </section>
 <style>
 .alt{width:100%;margin-top:12px;background:#2b150cd0;color:var(--panna);font-weight:700;font-size:17px;border-radius:14px;padding:12px}
@@ -124,8 +129,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="lampo"></div>
 <section id="fine" class="vel" hidden><div class="carta">
   <h2 id="ft"></h2><div class="num" id="fn"></div><p id="fp"></p>
-  <div id="fst" class="st"></div><button id="ancora" class="go">Riprova</button><button id="torna" class="alt">Livelli e modalità</button><small id="fs"></small>
+  <div id="fst" class="st"></div><button id="ancora" class="go">Riprova</button><button id="foto" class="alt">Cartolina: sfida un amico</button><button id="torna" class="alt">Livelli e modalità</button><small id="fs"></small>
 </div></section>
+
+<style>
+#posta{position:fixed;inset:0;background:#2b150c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#posta img{max-width:100%;max-height:calc(100dvh - 210px);aspect-ratio:4/5;border-radius:6px;box-shadow:0 14px 50px #000a;rotate:-1.5deg;-webkit-user-select:auto;user-select:auto}
+#posta div{width:min(100%,430px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#posta .go{grid-column:1/-1;font-size:22px!important;padding:16px}#posta .alt{margin:0;background:#fff6e224}
+#posta a{display:grid;place-items:center;text-decoration:none;color:var(--panna)}
+</style>
+<section id="posta" role="dialog" aria-label="Cartolina" hidden><img id="ph" alt="Cartolina con la gallina in posa davanti al T-Rex e il tuo punteggio">
+ <div><button id="manda" class="go">Condividi la sfida</button><a id="scarica" class="alt" download="coccode.jpg">Scarica la foto</a><button id="chiudiP" class="alt">Chiudi</button></div></section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -135,7 +150,7 @@ const fermo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {sin,cos,abs,min,max,PI,floor,hypot}=Math;
 const clamp=(v,a,b)=>min(b,max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, liscio=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 let seme=7; const rnd=()=>{seme=(seme*16807)%2147483647;return seme/2147483647}, tra=(a,b)=>a+rnd()*(b-a);
-if(matchMedia('(pointer:fine)').matches)$('aiuto').textContent='Salva le uova e salvati la pelle! Frecce per spostarti, spazio per saltare: tienilo premuto per svolazzare. Mais per riprendere fiato, peperoncino per travolgere tutti.';
+if(matchMedia('(pointer:fine)').matches)$('aiuto').textContent='Salva le uova e salvati la pelle! Frecce per spostarti, spazio per saltare: tienilo premuto per svolazzare. Freccia giù per tirare un uovo al T-Rex: 10 chicchi di mais, un uovo.';
 
 /* ---------- LIVELLO: si modifica qui. s = metri dalla partenza, u = posizione laterale (-8..8) ---------- */
 const LARGO=8.5;
@@ -634,6 +649,10 @@ const onde=Array.from({length:5},()=>{const m=new T.Mesh(new T.RingGeometry(.78,
 function onda(p,k=5,c=0xffb060){const m=onde[io=(io+1)%5];m.position.set(p.x,.12,p.z);m.t=0;m.k=k;m.material.color.set(c)}
 function agOnde(dt){for(const m of onde){m.t+=dt;const q=min(1,m.t/.55);m.visible=q<1;m.scale.setScalar(.5+m.k*Math.sqrt(q));m.material.opacity=.85*(1-q)}}
 function schizzo(p,c=0xdff6f4){sbuffo(p,20,c,4,.1,8,.9);polvere(p,7,3,.7,3.5,.7,c);onda(p,3.2,0x9adfe8)}
+// uova bomba: l'uovo in volo, il tuorlo sul muso, la frittata a terra
+const uovoB=mesh(uovoG,mLucido);uovoB.visible=false;scena.add(uovoB);
+const albume=(k=1,giu=0)=>{const g=new T.Group(),b=mt1(0xfffaf0,.18),y=mt1(0xffb010,.12);for(let i=0;i<7;i++){const a=i*.9,q=i?.62:0;g.add(sf(b,[cos(a)*q*k,-giu*abs(cos(a))*q*1.6,sin(a)*q*k],[(i?.42+.16*sin(i*2.3):.8)*k*(giu&&i?.7:1)*(giu&&!i?.8:1),(giu?.16:.07)*k,(i?.42+.16*cos(i*1.7):.8)*k]))}g.add(sf(y,[.05,.1*k,0],[.36*k,.24*k,.36*k]));return g};
+const tuorlo=albume(.72,.42),frittata=albume(1.5);{let y=1,zt=-1.75;if(MOD.t){const o=MOD.t.ossa.find(b=>b.n==='testa').o,P=MOD.t.g.attributes.position;y=-9;zt=-1.9;for(let i=0;i<P.count;i++)if(abs(P.getX(i))<.35&&abs(P.getZ(i)-o[2]-zt)<.45)y=max(y,P.getY(i)-o[1])}tuorlo.position.set(0,y-.05,zt);tuorlo.rotation.x=-.12}tuorlo.visible=frittata.visible=false;rex.testa.add(tuorlo);scena.add(frittata);
 const pulcini=Array.from({length:30},()=>{const p=faiPulcino();p.visible=false;scena.add(p);return p});
 const morso=new T.Group();if(MOD.t){
   // tiene solo i triangoli di testa, mandibola e collo
@@ -678,20 +697,24 @@ function musica(dt){tMus-=dt;if(tMus>0||!ac)return;tMus=.16;const b=mus++;if(b%4
 let mem={cap:0,gra:0,q:0,record:0,partite:0,dif:1,liv:{},inf:0,ven:0,gio:null};try{Object.assign(mem,JSON.parse(localStorage.getItem('coccode')||'{}'))}catch(e){}
 const salva=()=>{try{localStorage.setItem('coccode',JSON.stringify(mem))}catch(e){}};
 const G={fase:'titolo',t:0,pausa:false};
-const DIFF=[{n:'Pulcino',vel:.87,res:.55,colpo:4,perdi:1},{n:'Gallina',vel:.96,res:.14,colpo:6,perdi:2},{n:'Gallo',vel:1.07,res:0,colpo:8,perdi:2}],D=()=>DIFF[mem.dif]||DIFF[1];
+const DIFF=[{n:'Pulcino',vel:.87,res:.55,colpo:4,perdi:1},{n:'Gallina',vel:.96,res:.14,colpo:6,perdi:2},{n:'Gallo',vel:1.07,res:0,colpo:8,perdi:2}],D=()=>DIFF[sfOn?sfida.d:mem.dif]||DIFF[1];
 let modo='avventura',ind=0,costruito='',narrata=false;const inf={n:0,m:0};
+// sfida ricevuta da un amico: ?sfida=modo.livello.seme.risultato.difficolta (solo numeri)
+const MODI=['avventura','infinita','giorno','vendetta'];let sfOn=false;
+const sfida=(()=>{const q=(new URLSearchParams(location.search).get('sfida')||'').split('.').map(Number);if(q.length!==5||q.some(x=>!Number.isInteger(x)||x<0||x>99999999)||q[0]>3||q[1]>5||q[4]>2)return null;return{m:MODI[q[0]],i:q[0]?0:q[1],s:q[2],v:q[3],d:q[4]}})();
+const quanto=(m,v)=>m==='avventura'?v>=1000?(v-1000===1?'1 pulcino salvato':v-1000+' pulcini salvati'):v+'% della strada':m==='infinita'?v+' metri':m==='giorno'?v+' punti':v+' dinosauri travolti';
 const oggi=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const ZN=['prato','giungla','palude','neve','vulcano','cenere'];
 function mondoPer(){
   if(modo==='avventura')return LIVELLI[ind];
-  if(modo==='giorno'){const q=caso(oggi()),a=ZN[floor(q()*6)],b=ZN[floor(q()*6)];return{nome:'Sfida del giorno',zone:a===b?[[0,a]]:[[0,a],[420,b]],L:850,seme:oggi()%100000,d:.55,tipi:TUTTI,vulcano:q()<.5}}
+  if(modo==='giorno'){const dd=sfOn?sfida.s:oggi(),q=caso(dd),a=ZN[floor(q()*6)],b=ZN[floor(q()*6)];return{nome:'Sfida del giorno',zone:a===b?[[0,a]]:[[0,a],[420,b]],L:850,seme:dd%100000,d:.55,tipi:TUTTI,vulcano:q()<.5}}
   if(modo==='vendetta')return{nome:'La vendetta',zone:[[0,'prato'],[420,'giungla']],L:880,seme:77,d:.5,passo:10.5,vendetta:1,vulcano:1,tipi:{raptor:3,trike:3,compi:3,stego:2,anky:2,ptero:1}};
   const n=inf.n;return{nome:'Zona '+(n+1),zone:[[0,ZN[(inf.s+n*(1+inf.s%2*4))%6]]],L:480,seme:inf.s*31+n*97+5,d:min(1,.2+n*.12),tipi:TUTTI,vulcano:n%2===0}}
 // prepara il mondo se serve, poi parte
-function avvia(m,i,st){audio();modo=m;ind=i;$('menu').hidden=true;if(m==='infinita'){inf.n=inf.m=0;inf.s=1+floor(Math.random()*5000)}
+function avvia(m,i,st,sf=false){audio();sfOn=sf&&!!sfida;modo=m;ind=i;$('menu').hidden=true;if(m==='infinita'){inf.n=inf.m=0;inf.s=sfOn?sfida.s:1+floor(Math.random()*5000)}
   const lv=mondoPer(),k=m+i+lv.seme;if(k===costruito){via(st);return}
   $('carico').textContent=lv.nome;$('carico').hidden=false;$('fine').hidden=$('inizio').hidden=true;G.fase='carico';setTimeout(()=>{costruisci(lv);costruito=k;via(st);disegna();$('carico').hidden=true},60)}
-function zonaDopo(){const n=G.fila.length,vu=G.vuoto,u=G.u;inf.m+=L;inf.n++;costruisci(mondoPer());costruito='inf';azzera();G.fase='corsa';G.vuoto=min(REG.vuotoMax,vu+8);G.u=G.bu=u;G.inv=1.5;for(let i=0;i<n;i++){const p=pulcini[i];p.visible=true;p.nato=0;G.fila.push(p)}G.storia=G.storia.map(q=>[q[0],u,0]);$('np').textContent=n;G.cp=null;G.lampo=1;msg('Zona '+(inf.n+1),1.4);S.vinto()}
+function zonaDopo(){const n=G.fila.length,vu=G.vuoto,u=G.u,{bombe,chicchi,lanci}=G;inf.m+=L;inf.n++;costruisci(mondoPer());costruito='inf';azzera();Object.assign(G,{bombe,chicchi,lanci});contaUova();G.fase='corsa';G.vuoto=min(REG.vuotoMax,vu+8);G.u=G.bu=u;G.inv=1.5;for(let i=0;i<n;i++){const p=pulcini[i];p.visible=true;p.nato=0;G.fila.push(p)}G.storia=G.storia.map(q=>[q[0],u,0]);$('np').textContent=n;G.cp=null;G.lampo=1;msg('Zona '+(inf.n+1),1.4);S.vinto()}
 const stelle=n=>[1,2,3].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${i<=n?'si':''}" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>`).join('');
 const aperto=i=>i===0||!!mem.liv[i-1];
 function apriMenu(){G.fase='titolo';azzera();G.fase='titolo';$('fine').hidden=$('inizio').hidden=$('hud').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;
@@ -705,7 +728,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 const tasti={};let premuto=false,tMsg=0;
 function msg(t,d=1.1){$('msg').textContent=t;$('msg').style.opacity=1;tMsg=d}
 function azzera(){
-  Object.assign(G,{t:0,s:4,u:0,bu:0,y:0,vy:0,aria:false,rall:1,inv:0,vuoto:REG.vuoto,fila:[],presi:0,persi:0,fp:0,fr:0,storia:[],scossa:0,urlo:0,att:null,turbo:0,tf:0,batt:0,botte:0,rs:null,arr:0,rapito:false,vo:null,boss:null,arrB:0,monta:0,lento:0,ultPelo:-99});metteCappello();rapitore.visible=cavallo.visible=metBoss.visible=false;segBoss.material.opacity=0;stormo.forEach(g=>{g.visible=false;g.d=-99});$('ritmo').hidden=$('duello').hidden=true;gallina.su.position.x=0;gallina.testa.rotation.y=0;gallina.scale.setScalar(LV.vendetta?2.5:1.15);rex.position.y=0;rex.rotation.set(0,0,0);$('eti').textContent=LV.vendetta?'travolti':'pulcini';
+  Object.assign(G,{t:0,s:4,u:0,bu:0,y:0,vy:0,aria:false,rall:1,inv:0,vuoto:REG.vuoto,fila:[],presi:0,persi:0,fp:0,fr:0,storia:[],scossa:0,urlo:0,att:null,turbo:0,tf:0,batt:0,botte:0,rs:null,arr:0,rapito:false,vo:null,boss:null,arrB:0,monta:0,lento:0,ultPelo:-99,bombe:1,chicchi:0,uv:null,lanci:0,sciv:0,sb:0,sporco:0,dica:false});uovoB.visible=tuorlo.visible=frittata.visible=false;$('specchio').classList.remove('grande');$('lancia').hidden=!!LV.vendetta;contaUova();metteCappello();rapitore.visible=cavallo.visible=metBoss.visible=false;segBoss.material.opacity=0;stormo.forEach(g=>{g.visible=false;g.d=-99});$('ritmo').hidden=$('duello').hidden=true;gallina.su.position.x=0;gallina.testa.rotation.y=0;gallina.scale.setScalar(LV.vendetta?2.5:1.15);rex.position.y=0;rex.rotation.set(0,0,0);$('eti').textContent=LV.vendetta?'travolti':'pulcini';
   for(let s=-12;s<=4;s+=.2)G.storia.push([s,0,0]);
   for(const o of oggetti){o.fatto=false;if(o.tipo==='uovo'){o.g.visible=true;o.uv.visible=o.an.visible=true}if(o.lista)o.lista.forEach(m=>{m.fatto=false;m.g.visible=true});if(o.an)o.an.visible=o.uv.visible=true;o.volo=0;o.t=-1;o.pelo=false;o.lock=null;o.grido=false;if(o.g)o.g.rotation.x=o.g.rotation.z=0;if(o.tipo==='ptero')o.om.material.opacity=0;if(o.tipo==='sauro'){o.U=-14*o.d;o.f=0}if(o.tipo==='bomba'){o.tb=-1;o.pa.visible=false;o.om.material.opacity=0}}
   pulcini.forEach(p=>{p.visible=false;p.via=0});morso.visible=false;bersaglio.material.opacity=0;gallina.visible=true;$('np').textContent=0}
@@ -726,6 +749,23 @@ function colpito(perche,quanti=2){if(G.inv>0||G.turbo>0||G.fase!=='corsa')return
 function urto(o,x,perche,q=2){if(x.volo)return;if(G.turbo>0){x.volo=.001;G.botte++;if(LV.vendetta)$('np').textContent=G.botte;S.botta();G.scossa=.3;msg(['Sciò!','Fuori dai piedi!','Coccodè!'][floor(Math.random()*3)],.7);const p=gallina.position.clone();p.y=1;fuoco(p,10,6,.8,4,.5);polvere(p,6,5)}else colpito(perche,q)}
 // schivata al limite: un attimo al rallentatore e un po' di vantaggio
 function pelo(){if(G.tt-G.ultPelo<7||G.inv>0||G.turbo>0||fermo)return;G.ultPelo=G.tt;G.lento=.75;G.vuoto=min(REG.vuotoMax,G.vuoto+2);msg('Per un pelo!',.9)}
+/* ---------- uova bomba ---------- */
+const MAIS_UOVO=10;
+function contaUova(){const b=$('lancia');$('nu').textContent=G.bombe;b.classList.toggle('no',!G.bombe);b.style.setProperty('--p',G.bombe>=3?100:G.chicchi*100/MAIS_UOVO);b.setAttribute('aria-label','Lancia un uovo, ne hai '+G.bombe)}
+function lancia(){if(G.fase!=='corsa'||G.pausa||LV.vendetta||G.uv)return;if(!G.bombe){msg('Mangia mais per fare l’uovo!',.9);return}
+  G.bombe--;G.uv={t:0,av:!!(G.boss&&!G.boss.vinto)};mem.uov=1;contaUova();S.cocco();tono(300,900,.18,.2,'triangle');const p=gallina.position.clone();p.y+=.6;p.z+=.6;sbuffo(p,7,0xd57a35,2.5,.08,3,.8,1)}
+function agUova(dt){
+  if(G.uv){const w=G.uv,D_=w.av?.55:.7;w.t+=dt;const k=min(1,w.t/D_),b=G.boss,z0=-G.s+(w.av?-.6:.6),x0=cx(G.s)+G.u;rex.testa.getWorldPosition(vT);
+    uovoB.visible=G.fase==='corsa';uovoB.position.set(lerp(x0,vT.x,k),lerp(1.2+G.y,vT.y+.6,k)+sin(k*PI)*2.6,lerp(z0,vT.z-(w.av?-1:1)*1.6,k));uovoB.rotation.set(w.t*17,w.t*5,0);uovoB.scale.setScalar(1.5);
+    if(k>=1){G.uv=null;uovoB.visible=false;if(G.fase==='corsa'){G.lanci++;const q=uovoB.position;sbuffo(q,16,0xfff8ea,6,.17,5,.9);sbuffo(q,10,0xffb010,5,.2,5,1);tuorlo.visible=true;G.sporco=5;G.scossa=.3;S.splash();S.ruggito();G.urlo=1;
+      if(w.av){if(b&&!b.vinto){b.col=max(b.col,1.5);msg('Accecato! Resta fermo lì',1.2)}}
+      else{G.sciv=1.7;G.sb=9;G.att&&!G.att.colpo&&(G.att=null);frittata.visible=true;frittata.position.set(rex.position.x,.09,rex.position.z-2);msg(['Frittata!','Servito!','Colazione pronta!','In piena faccia!'][floor(Math.random()*4)],1.3);ingrandisci(true)}}}}
+  if(G.sb>0){const q=min(G.sb,7*dt);G.sb-=q;G.vuoto=min(REG.vuotoMax,G.vuoto+q)}
+  if(G.sciv>0){G.sciv-=dt;if(G.sciv<=0)ingrandisci(false)}
+  if(G.sporco>0){G.sporco-=dt;const k=min(1,G.sporco);tuorlo.scale.setScalar(max(.01,k));if(G.sporco<=0)tuorlo.visible=false}
+  if(G.fase!=='corsa'){uovoB.visible=false;if(G.sciv>0){G.sciv=0;ingrandisci(false)}}
+  if(frittata.visible&&-frittata.position.z<G.s-60)frittata.visible=false}
+function ingrandisci(v){$('specchio').classList.toggle('grande',v);misuraS()}
 /* ---------- rapimento: il pterodattilo ti porta in volo ---------- */
 const BAT=.82;
 function rapisci(o){if(G.rapito||LV.vendetta||G.turbo>0||G.inv>0||G.s>L-(LV.arena||0)-150)return false;
@@ -755,8 +795,9 @@ function duello(dt){const CI=3.7;let b=G.boss;
 function finita(vinto){G.att=null;segBoss.material.opacity=0;metBoss.visible=false;$('duello').hidden=true;G.fase=vinto?'vinto':'preso';G.tf=0;$('specchio').style.visibility='hidden';$('rosso').style.opacity=0;const n=G.fila.length;G.nuovo=false;G.st=0;G.punti=0;
   if(modo==='avventura'&&vinto){const f=UOVA?n/UOVA:1,s=f>=.7?3:f>=.35?2:1,q=mem.liv[ind]||{s:0,b:-1};G.st=s;G.nuovo=n>q.b;const st0=stelleTot();mem.liv[ind]={s:max(q.s,s),b:max(q.b,n)};const c=CAPPELLI.filter(c=>c.s>st0&&c.s<=stelleTot()).pop();G.sblocco=c?c.n:''}
   if(modo==='infinita'){G.punti=floor(inf.m+G.s);G.nuovo=G.punti>mem.inf;mem.inf=max(mem.inf,G.punti)}
-  if(modo==='giorno'){G.punti=floor(G.s)+n*50+(vinto?300:0);const o=mem.gio&&mem.gio.d===oggi()?mem.gio.p:0;G.nuovo=G.punti>o;mem.gio={d:oggi(),p:max(o,G.punti)}}
+  if(modo==='giorno'){G.punti=floor(G.s)+n*50+(vinto?300:0);if(!sfOn||sfida.s===oggi()){const o=mem.gio&&mem.gio.d===oggi()?mem.gio.p:0;G.nuovo=G.punti>o;mem.gio={d:oggi(),p:max(o,G.punti)}}}
   if(modo==='vendetta'){G.nuovo=G.botte>mem.ven;mem.ven=max(mem.ven,G.botte)}salva();
+  G.ris=modo==='avventura'?(vinto?1000+n:min(99,Math.round(G.s/L*100))):modo==='vendetta'?G.botte:G.punti;
   if(vinto){S.vinto();S.cocco()}else{S.ruggito();const p=gallina.position.clone();p.y+=1;sbuffo(p,60,0xd57a35,5,.11,6,1.8,1)}}
 function cartello(){const v=G.fase==='vinto',n=G.fila.length,m=modo,T_=(a,b,c)=>{$('ft').textContent=a;$('fn').textContent=b;$('fp').textContent=c};$('hud').hidden=true;$('fine').hidden=false;const rec=G.nuovo?' Nuovo record!':'';
   if(m==='vendetta')T_('Giustizia è fatta!',G.botte,'dinosauri travolti, più un T-Rex in orbita.'+rec);
@@ -764,7 +805,7 @@ function cartello(){const v=G.fase==='vinto',n=G.fila.length,m=modo,T_=(a,b,c)=>
   else if(m==='giorno')T_(v?'Sfida completata!':'Quasi…',G.punti,'punti di oggi. Domani cambia tutto.'+rec);
   else if(v)T_(G.st===3?'Mamma leggendaria!':G.st===2?'Tutti nella tana!':'Salva per un pelo!',n+' su '+UOVA,(n===1?'pulcino salvato.':'pulcini salvati.')+(G.boss&&G.boss.vinto?' T-Rex sconfitto!':'')+(G.sblocco?' Nuovo cappello: '+G.sblocco+'!':'')+(ind===5?' Hai finito l’avventura!':G.st<3?' Con il 70% prendi tre stelle.':''));
   else T_('Preso il volo… nella bocca',Math.round(G.s/L*100)+'%','della strada verso la tana. '+(n>7?'Con '+n+' pulcini in fila serve più mais.':mem.dif>0?'Troppo dura? Nel menu c’è la difficoltà Pulcino.':'Ogni botta avvicina il T-Rex.'));
-  $('fst').innerHTML=m==='avventura'&&v?stelle(G.st):'';$('ancora').textContent=v&&m==='avventura'?(ind<5?'Prossimo livello':'Rigioca'):v?'Ancora!':'Riprova';$('fs').textContent='Partite giocate su questo dispositivo: '+mem.partite;$('ancora').focus({preventScroll:true})}
+  $('fst').innerHTML=m==='avventura'&&v?stelle(G.st):'';$('ancora').textContent=v&&m==='avventura'?(ind<5?'Prossimo livello':'Rigioca'):v?'Ancora!':'Riprova';$('fs').textContent='Partite giocate su questo dispositivo: '+mem.partite;if(sfOn){$('ft').textContent=G.ris>sfida.v?'Sfida vinta!':G.ris===sfida.v?'Pareggio!':'Sfida persa';$('fp').textContent+=' Il tuo amico: '+quanto(sfida.m,sfida.v)+'.'}$('ancora').focus({preventScroll:true})}
 
 /* ---------- comandi ---------- */
 const cv=$('c');let dito=null;
@@ -772,14 +813,15 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if((G.fase==='storia'&&
 cv.addEventListener('pointermove',e=>{if(!dito||e.pointerId!==dito.id)return;const k=18/min(innerWidth,560);if(G.fase==='corsa'||G.fase==='volo')G.bu=clamp(G.bu+(e.clientX-dito.x)*k,-LARGO,LARGO);dito.x=e.clientX;if(G.fase!=='volo'&&!dito.su&&dito.y-e.clientY>38){dito.su=true;salta();premuto=true}if(e.clientY>dito.y)dito.y=e.clientY});
 const su=e=>{if(!dito||e.pointerId!==dito.id){premuto=false;return}if(G.fase!=='volo'&&!dito.su&&performance.now()-dito.t<260&&abs(e.clientX-dito.x0)<14)salta();dito=null;premuto=false};
 cv.addEventListener('pointerup',su);cv.addEventListener('pointercancel',e=>{dito=null;premuto=false});
-addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)&&(G.fase==='corsa'||G.fase==='volo'))e.preventDefault();if(e.repeat)return;tasti[e.code]=1;if(['Space','ArrowUp','KeyW'].includes(e.code)){salta();premuto=true}if(e.code==='KeyP'||e.code==='Escape')pausa()});
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)&&(G.fase==='corsa'||G.fase==='volo'))e.preventDefault();if(e.repeat)return;tasti[e.code]=1;if(['Space','ArrowUp','KeyW'].includes(e.code)){salta();premuto=true}if(['ArrowDown','KeyS','KeyE'].includes(e.code)){e.preventDefault();lancia()}if(e.code==='Escape'&&!$('posta').hidden){$('posta').hidden=true;return}if(e.code==='KeyP'||e.code==='Escape')pausa()});
 addEventListener('keyup',e=>{tasti[e.code]=0;if(['Space','ArrowUp','KeyW'].includes(e.code))premuto=false});
 function pausa(v=!G.pausa){if(G.fase!=='corsa'&&G.fase!=='volo')v=false;G.pausa=v;if(ac)v?ac.suspend():ac.resume();$('pausa').setAttribute('aria-label',v?'Riprendi':'Pausa');$('pausa').querySelector('path').setAttribute('d',v?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(v)msg('Pausa',1e9);else tMsg=.01}
+$('lancia').addEventListener('pointerdown',e=>{e.preventDefault();lancia()});$('lancia').addEventListener('click',e=>{if(e.detail===0)lancia()});
 $('pausa').onclick=e=>{e.currentTarget.blur();pausa()};
 $('muto').onclick=e=>{e.currentTarget.blur();muto=!muto;if(uscita)uscita.gain.value=muto?0:.5;$('onde').style.display=muto?'none':'';$('muto').setAttribute('aria-label',muto?'Audio spento':'Audio acceso')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa(true);ac&&ac.suspend()}else ac&&ac.resume()});
-$('gioca').onclick=()=>{let i=0;while(i<5&&mem.liv[i])i++;avvia('avventura',i,!narrata)};$('apri').onclick=$('torna').onclick=()=>apriMenu();
-$('ancora').onclick=()=>{if(modo==='avventura'&&G.fase==='vinto'&&ind<5)avvia('avventura',ind+1,false);else avvia(modo,ind,false)};$('salta').onclick=saltaStoria;
+$('gioca').onclick=()=>{if(sfida){avvia(sfida.m,sfida.i,!narrata&&sfida.m!=='vendetta',true);return}let i=0;while(i<5&&mem.liv[i])i++;avvia('avventura',i,!narrata)};$('apri').onclick=$('torna').onclick=()=>apriMenu();
+$('ancora').onclick=()=>{if(modo==='avventura'&&G.fase==='vinto'&&ind<5)avvia('avventura',ind+1,false);else avvia(modo,ind,false,sfOn)};$('salta').onclick=saltaStoria;
 
 /* ---------- simulazione ---------- */
 const suStoria=s=>{const h=G.storia;let i=h.length-1;while(i>0&&h[i][0]>s)i--;return h[i]};
@@ -791,7 +833,7 @@ function corsa(dt){
   G.storia.push([G.s,G.u,G.y]);if(G.storia.length>400)G.storia.splice(0,100);
   if(LV.vendetta)G.turbo=5;G.vuoto=min(REG.vuotoMax,G.vuoto+(REG.respiro+D().res-REG.pesoPulcino*G.fila.length)*dt);
   for(const o of oggetti){const d=o.s-G.s;
-    if(o.tipo==='mais'){for(const m of o.lista)if(!m.fatto&&abs(m.s-G.s)<.9&&abs(m.u-G.u)<(G.turbo>0?4:1.25)&&G.y<1.7){m.fatto=true;m.g.visible=false;G.vuoto=min(REG.vuotoMax,G.vuoto+REG.mais);S.mais();sbuffo(m.g.position,5,0xffd02e,2,.06,3,.5)}continue}
+    if(o.tipo==='mais'){for(const m of o.lista)if(!m.fatto&&abs(m.s-G.s)<.9&&abs(m.u-G.u)<(G.turbo>0?4:1.25)&&G.y<1.7){m.fatto=true;m.g.visible=false;G.vuoto=min(REG.vuotoMax,G.vuoto+REG.mais);S.mais();if(!LV.vendetta&&G.bombe<3&&++G.chicchi>=MAIS_UOVO){G.chicchi=0;G.bombe++;tono(500,1300,.2,.2,'triangle',.08);msg('Uovo pronto!',.9)}contaUova();sbuffo(m.g.position,5,0xffd02e,2,.06,3,.5)}continue}
     if(d>26||d<(o.tipo==='agguato'?-70:-9))continue;
     if(o.tipo==='uovo'&&!o.fatto&&abs(d)<1.1&&abs(o.u-G.u)<1.5&&G.y<1.7){o.fatto=true;o.uv.visible=o.an.visible=false;const p=pulcini.find(p=>!p.visible);if(p){p.visible=true;p.via=0;p.nato=.5;p.position.copy(o.g.position);G.fila.push(p)}else G.vuoto=min(REG.vuotoMax,G.vuoto+4);G.presi++;$('np').textContent=G.fila.length;const q=o.g.position.clone();q.y=.6;sbuffo(q,14,0xfff4df,3,.08,4,.7);S.pio();if(G.presi===1)msg('È nato! Portalo alla tana')}
     if(o.tipo==='tronco'&&abs(d)<.65&&abs(G.u-o.u)<o.w+.35&&G.y<.72)colpito('Ahi, il tronco!');
@@ -850,6 +892,7 @@ function anima(dt){
   if(G.fase==='intro'&&G.t>2.5){G.fase='corsa';$('specchio').style.visibility=LV.vendetta?'hidden':'';misura();msg(LV.vendetta?'Vendetta!':'Scappa!');S.cocco()}
   if(G.fase==='carico')return;
   if(G.fase==='volo')volo(dt);
+  agUova(dt);if(G.fase==='corsa'&&!mem.uov&&!G.dica&&G.bombe&&G.vuoto<15&&!LV.vendetta&&!G.boss){G.dica=true;msg('Tira l’uovo al T-Rex!',2)}
   brano(G.fase==='corsa'||G.fase==='volo'?LV.zone[LV.zone.length-1][1]:null);if(musS)musS.playbackRate.value=G.lento>0?.72:G.boss&&!G.boss.vinto?1.07:1;
   if(G.fase==='corsa'){corsa(dt);if(camp['m_'+LV.zone[LV.zone.length-1][1]]===null)musica(dt);if(modo==='infinita')$('eti').textContent=floor(inf.m+G.s)+' m'}
   if(G.lampo>0){G.lampo=max(0,G.lampo-dt*1.6);$('lampo').style.opacity=G.lampo}
@@ -907,7 +950,7 @@ function anima(dt){
   else{rs=min(s-5.4,(G.rs??s-13)+16*dt);cr=rs>=s-5.5?0:1;bocca=cr?1:.5+.5*sin(t*15)}
   if(!fine)G.arr=0;G.rs=rs;
   const pr=floor(G.fr/PI);if(cr)G.fr+=dt*6.2*(corre?G.v/REG.vel:1);if(floor(G.fr/PI)!==pr){const v=G.fase==='storia'||G.fase==='volo'||G.boss&&G.boss.vinto?0:corre?1-G.vuoto/REG.vuotoMax:.6;S.passo(.12+v*.5);if(!fermo)G.scossa=max(G.scossa,.05+v*.13)}
-  metti(rex,rs,corre?lerp(0,suStoria(s-9)[1],.7):0,0);rex.rotation.y=-Math.atan(dcx(rs));muoviRex(rex,G.fr,cr,bocca,t);if(LV.vendetta&&G.fase==='vinto'){rex.position.y=G.tf*15;rex.rotation.x=-G.tf*3}else rex.rotation.x=0;
+  metti(rex,rs,corre?lerp(0,suStoria(s-9)[1],.7):0,0);rex.rotation.y=-Math.atan(dcx(rs));if(G.sciv>0&&corre&&!G.boss)G.fr+=dt*24;muoviRex(rex,G.fr,cr,G.sciv>0?1:bocca,t);rex.rotation.z=0;if(G.sciv>0&&corre&&!G.boss){const k=1-G.sciv/1.7,q=liscio(0,.22,k)*(1-liscio(.72,1,k));rex.rotation.z=q*1.25;rex.position.y=q*1.1+abs(sin(k*14))*.25*q;rex.testa.rotation.z=sin(t*18)*.3*q;if(Math.random()<.5)polvere(rex.position,2,5,1.4,1.5,1)}else rex.testa.rotation.z=0;if(LV.vendetta&&G.fase==='vinto'){rex.position.y=G.tf*15;rex.rotation.x=-G.tf*3}else rex.rotation.x=0;
   if(G.boss){const b=G.boss,R=(ps,pu,py=0)=>metti(rex,ps,pu,py);if(!b.vinto&&corre){R(s+lerp(b.dist,3.4,b.af),b.af>0?b.bu:b.u);rex.rotation.y=PI-Math.atan(dcx(s));muoviRex(rex,G.fr,b.col>0?0:1,b.af>0||b.t<0?1:b.col>0?.8+.2*sin(t*20):.35+.3*sin(t*5),t);rex.testa.rotation.y=b.col>0?sin(t*16)*.4:0;rex.su.rotation.x=b.af*.35;
       const c=b.t>=0?b.t%3.7:9;metBoss.visible=c<1.75;if(c<1.75){const k=c/1.75;metti(metBoss,s+13,b.mu,lerp(46,.5,k*k));metBoss.position.x+=(1-k)*10;metBoss.rotation.x=t*6;fuoco(metBoss.position,2,1,1.7,.6,.5)}
       const mo=c>2.3&&c<3.2&&b.col<=0;segBoss.material.opacity=c<1.75?.45+.45*c/1.75:mo?.8:0;metti(segBoss,mo?s:s+13,mo?b.bu:b.mu,.09);segBoss.scale.setScalar(mo?2:3)}
@@ -983,13 +1026,14 @@ const mFi=sh({a:{value:null},b:{value:null},s:{value:null},r:{value:new T.Vector
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`);
-function misura(){const w=innerWidth,h=innerHeight;dpr=densita();ren.setPixelRatio(dpr);ren.setSize(w,h,false);const W=floor(w*dpr),H=floor(h*dpr);rPr.setSize(W,H);rB1.setSize(W>>2,H>>2);rB2.setSize(W>>2,H>>2);const q=$('specchio').getBoundingClientRect();RS=q.width?[(q.left+5)/w,(h-q.bottom+5)/h,(q.width-10)/w,(q.height-10)/h]:[0,0,0,0]}
+function misura(){const w=innerWidth,h=innerHeight;dpr=densita();ren.setPixelRatio(dpr);ren.setSize(w,h,false);const W=floor(w*dpr),H=floor(h*dpr);rPr.setSize(W,H);rB1.setSize(W>>2,H>>2);rB2.setSize(W>>2,H>>2);misuraS()}
+function misuraS(){const w=innerWidth,h=innerHeight,q=$('specchio').getBoundingClientRect();RS=q.width?[(q.left+5)/w,(h-q.bottom+5)/h,(q.width-10)/w,(q.height-10)/h]:[0,0,0,0]}
 addEventListener('resize',misura);
 function passata(m,da,a){m.uniforms.a.value=da.texture;quadro.material=m;ren.setRenderTarget(a);ren.render(scQ,cQ)}
 function disegna(){
   nF++;ren.shadowMap.needsUpdate=nF%QU().om===0;const sp=G.fase==='corsa'&&RS[2]>0&&!LV.vendetta&&!G.boss;
   ren.setRenderTarget(post?rPr:null);ren.clear();ren.render(scena,cam);
-  if(sp&&post&&nF%QU().sp===0){const s=G.s,pv=pezzi.filter(q=>q.visible&&(q.fine||q.da>s));pv.forEach(q=>q.visible=false);const v=morso.visible,gv=gallina.visible,cv_=cavallo.visible,cp=cupola.position.clone();camR.position.set(cx(s)+G.u*.8,2.8,-s-1.4);camR.lookAt(cx(s-14)+G.u*.45,4.1,-s+14);cupola.position.copy(camR.position);morso.visible=gallina.visible=cavallo.visible=false;ren.setRenderTarget(rS);ren.clear();ren.render(scena,camR);pv.forEach(q=>q.visible=true);morso.visible=v;gallina.visible=gv;cavallo.visible=cv_;cupola.position.copy(cp)}
+  if(sp&&post&&(G.sciv>0||nF%QU().sp===0)){const s=G.s,pv=pezzi.filter(q=>q.visible&&(q.fine||q.da>s));pv.forEach(q=>q.visible=false);const v=morso.visible,gv=gallina.visible,cv_=cavallo.visible,cp=cupola.position.clone();camR.position.set(cx(s)+G.u*.8,2.8,-s-1.4);camR.lookAt(cx(s-14)+G.u*.45,4.1,-s+14);cupola.position.copy(camR.position);morso.visible=gallina.visible=cavallo.visible=false;ren.setRenderTarget(rS);ren.clear();ren.render(scena,camR);pv.forEach(q=>q.visible=true);morso.visible=v;gallina.visible=gv;cavallo.visible=cv_;cupola.position.copy(cp)}
   if(!post)return;
   const W=rB1.width,H=rB1.height,d=mBl.uniforms.d.value;passata(mBr,rPr,rB1);for(const k of[1,2.4]){d.set(k/W,0);passata(mBl,rB1,rB2);d.set(0,k/H);passata(mBl,rB2,rB1)}
   mFi.uniforms.ve.value=fermo?0:G.fase==='corsa'&&(G.turbo>0)?.01*min(1,G.turbo):G.lento>0?.008:0;mFi.uniforms.b.value=rB1.texture;mFi.uniforms.s.value=rS.texture;{const q=cam.position.clone().addScaledVector(sunU.value,500).project(cam),fr=cam.getWorldDirection(V(0,0,0)).dot(sunU.value);mFi.uniforms.g.value.set(q.x*.5+.5,q.y*.5+.5,QU().rag&&fr>0&&G.fase!=='storia'?fr*clamp(1.6-max(abs(q.x),abs(q.y))*.7,0,1):0)}
@@ -997,14 +1041,56 @@ function disegna(){
 }
 qualita(mem.gra===1?0:mem.gra===2?3:mem.q||0);{let i=0;while(i<5&&mem.liv[i])i++;ind=i}costruisci(LIVELLI[ind]);costruito='avventura'+ind+LIVELLI[ind].seme;azzera();misura();G.tt=0;
 function qualita(n){n=clamp(n,0,3);if(n===qua)return;qua=n;rPr.dispose();rPr=rt(4,4,QU().aa,true);for(const q of pezzi)if(q.fine)q.count=Math.ceil(q.tot*QU().veg);misura()}
+/* ---------- cartolina ricordo ---------- */
+const CASA=location.hostname.endsWith('github.io')||location.hostname==='localhost'?location.origin+location.pathname:'https://lorenzomurru-prog.github.io/Coccode/';
+const linkSfida=()=>CASA+'?sfida='+[MODI.indexOf(modo),ind,modo==='infinita'?inf.s:modo==='giorno'?(sfOn?sfida.s:oggi()):0,G.ris||0,sfOn?sfida.d:mem.dif].join('.');
+function battuta(){const v=G.fase==='vinto',n=G.fila.length,f=[];
+  if(modo==='vendetta')f.push('Adesso l’estinzione la decido io.','Chiedetevi chi è il pollo, adesso.');
+  else if(v){if(G.boss&&G.boss.vinto)f.push('Il T-Rex voleva un abbraccio. Ha preso un meteorite.');if(G.st===3)f.push('Mamma dell’anno. Del Giurassico.','Nessun pulcino maltrattato. Dinosauri, parecchi.');else f.push('Ne ho perso qualcuno. Non ditelo alla nonna.','Viva, spettinata e con il sigaro acceso.')}
+  else f.push('È finita in padella. Ma con stile.','Ultime parole: «Tranquilli, ci penso io».','Croccante fuori, leggenda dentro.','Il T-Rex ringrazia e chiede il bis.');
+  if(G.lanci>1)f.push('Frittata in faccia al T-Rex: '+G.lanci+' volte.');if(G.rapito)f.push('Ho anche volato. In economy.');return f[floor(Math.random()*f.length)]}
+// mette tutti in posa, scatta un fotogramma quadrato e lascia che il gioco rimetta a posto la scena
+function scatto(){const N=1200,s0=clamp(G.s-(G.fase==='vinto'?26:4),24,L-26),g=gallina,k=g.scale.x,via_=[],nas=o=>{if(o&&o.visible){o.visible=false;via_.push(o)}};
+  for(const o of oggetti)if(abs(o.s-s0)<22){nas(o.g);nas(o.om);nas(o.pa);if(o.lista)o.lista.forEach(m=>nas(m.g))}
+  [morso,rapitore,cavallo,metBoss,segBoss,bersaglio,uovoB,parti,fuochi,polveri,macchie,...stormo].forEach(nas);
+  g.visible=true;g.scale.setScalar(1.15);metti(g,s0,-.75);g.rotation.set(0,-Math.atan(dcx(s0))-.22,0);g.su.rotation.set(0,0,0);g.su.position.set(0,0,0);g.zampe.forEach(z=>z.rotation.x=0);g.ali.forEach((a,i)=>a.rotation.z=(i?1:-1)*(i?.5:.1));g.testa.rotation.set(-.08,-.12,.09);
+  const ps=G.fila.slice(0,7);ps.forEach((p,i)=>{p.visible=true;metti(p,s0+[.3,.75,.1,.85,-.5,.5,-.9][i],[.55,1.15,1.5,-1.9,.95,-2.5,1.9][i]);p.rotation.set(0,-.2+sin(i*2)*.4,0)});
+  rex.visible=true;metti(rex,s0-(vR()?18:13),2.7);rex.rotation.set(0,-Math.atan(dcx(s0))+.12,0);const tv=tuorlo.visible,ts=tuorlo.scale.x;tuorlo.visible=G.lanci>0;tuorlo.scale.setScalar(1);muoviRex(rex,.5,.25,1,1);rex.su.rotation.x=-.16;rex.testa.rotation.z=.12;rex.testa.rotation.x+=-.12;
+  ren.setPixelRatio(1);ren.setSize(N,N,false);rPr.setSize(N,N);rB1.setSize(N>>2,N>>2);rB2.setSize(N>>2,N>>2);const rs_=RS;RS=[0,0,0,0];
+  cam.aspect=1;cam.fov=56;cam.position.set(cx(s0+4.6)+.25,1.35,-s0-4.6);cam.lookAt(cx(s0)+.35,2.7,-s0+1);cam.updateProjectionMatrix();cupola.position.copy(cam.position);
+  sole.target.position.set(cx(s0),0,-s0+3);sole.position.copy(sole.target.position).add(V(18,34,-24));
+  if(terraM)terraM.geometry.setDrawRange(0,Infinity);for(const q of pezzi){q.visible=q.a>s0-70&&q.da<s0+12;q.castShadow=q.omb&&abs(q.da-s0)<40}for(const b of branchi)b.visible=b.s<s0-6&&b.s>s0-90;
+  const om=ren.shadowMap,f0=G.fase,l0=G.lento;G.fase='posa';G.lento=0;om.needsUpdate=true;nF=-1;disegna();G.fase=f0;G.lento=l0;
+  const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(cv,0,0,N,N);
+  via_.forEach(o=>o.visible=true);tuorlo.visible=tv;tuorlo.scale.setScalar(ts);g.scale.setScalar(k);RS=rs_;G.cp=null;misura();anima(.001);disegna();return c}
+const vR=()=>!!MOD.t;
+async function cartolina(){try{await Promise.all([document.fonts.load('60px "Bowlby One"'),document.fonts.load('700 40px Figtree')])}catch(e){}
+  const f=scatto(),c=document.createElement('canvas'),x=c.getContext('2d'),W=1080,H=1350,B='"Bowlby One",Impact,sans-serif',F='Figtree,system-ui,sans-serif';c.width=W;c.height=H;
+  const testo=(t,X,Y,mw,px,ft,cl,om)=>{do{x.font=ft(px);px-=2}while(x.measureText(t).width>mw&&px>20);if(om){x.fillStyle='#2b150c';x.fillText(t,X,Y+om*2);x.fillStyle='#d62a1c';x.fillText(t,X,Y+om)}x.fillStyle=cl;x.fillText(t,X,Y)};
+  x.fillStyle='#fff6e2';x.fillRect(0,0,W,H);x.save();x.beginPath();x.roundRect?x.roundRect(40,40,1000,940,18):x.rect(40,40,1000,940);x.clip();x.drawImage(f,0,50,1200,1128,40,40,1000,940);
+  const g=x.createLinearGradient(0,40,0,300);g.addColorStop(0,'#2b150cb0');g.addColorStop(1,'#2b150c00');x.fillStyle=g;x.fillRect(40,40,1000,260);x.restore();
+  x.textAlign='center';x.textBaseline='alphabetic';x.save();x.translate(W/2,158);x.rotate(-.035);testo('Saluti dal Giurassico!',0,0,900,84,p=>`400 ${p}px ${B}`,'#ffc526',5);x.restore();
+  // timbro postale
+  x.save();x.translate(915,345);x.rotate(.22);x.strokeStyle=x.fillStyle='#fff6e2';x.lineWidth=5;x.globalAlpha=.92;for(const q of[92,72]){x.beginPath();x.arc(0,0,q,0,7);x.stroke()}x.font=`700 25px ${F}`;x.fillText('POLLAIO',0,-18);x.font=`400 30px ${B}`;x.fillText(new Date().toLocaleDateString('it-IT',{day:'numeric',month:'short'}).toUpperCase(),0,16);x.font=`700 20px ${F}`;x.fillText('−150 mln',0,43);x.restore();
+  testo(quanto(modo,G.ris||0),W/2,1083,960,82,p=>`400 ${p}px ${B}`,'#d62a1c');testo(battuta(),W/2,1152,960,42,p=>`700 ${p}px ${F}`,'#2b150c');
+  x.fillStyle='#2b150c';x.beginPath();x.roundRect?x.roundRect(40,1200,1000,110,20):x.rect(40,1200,1000,110);x.fill();x.textAlign='left';testo('Battimi!',78,1274,300,54,p=>`400 ${p}px ${B}`,'#ffc526');x.textAlign='right';testo(CASA.replace(/^https?:\/\//,'').replace(/\/$/,''),1002,1268,600,34,p=>`700 ${p}px ${F}`,'#fff6e2');
+  return c}
+let fotoF=null,fotoU='';
+$('foto').onclick=async()=>{const b=$('foto');b.disabled=true;b.textContent='Tutti in posa…';await new Promise(q=>setTimeout(q,40));
+  try{const c=await cartolina(),bl=await new Promise(q=>c.toBlob(q,'image/jpeg',.9));if(fotoU)URL.revokeObjectURL(fotoU);fotoU=URL.createObjectURL(bl);fotoF=new File([bl],'coccode.jpg',{type:'image/jpeg'});$('ph').src=$('scarica').href=fotoU;$('manda').textContent='Condividi la sfida';$('posta').hidden=false;$('manda').focus({preventScroll:true})}catch(e){console.error(e)}
+  b.disabled=false;b.textContent='Cartolina: sfida un amico'};
+$('chiudiP').onclick=()=>{$('posta').hidden=true;$('ancora').focus({preventScroll:true})};
+$('manda').onclick=async()=>{const u=linkSfida(),t='Coccodè! Io ho fatto: '+quanto(modo,G.ris||0)+'. Battimi, se hai il coraggio.',d={files:[fotoF],text:t+' '+u};
+  try{if(navigator.canShare&&navigator.canShare(d)){await navigator.share(d);return}}catch(e){if(e.name==='AbortError')return}
+  const w=open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank','noopener');try{await navigator.clipboard.writeText(t+' '+u);$('manda').textContent='Link copiato'}catch(e){}};
 let ult=0,somma=0,conto=0,salto=2,attivo=!new URLSearchParams(location.search).has('test');
 // ogni secondo circa controlla la media: sotto 42 fotogrammi scende di un gradino, sotto 24 di due
 function giroF(ora){requestAnimationFrame(giroF);if(!attivo)return;const vero=ora-ult,dt=min(.06,vero/1000||.016);ult=ora;
   if(!G.pausa)anima(dt);disegna();
   if(vero>450||G.pausa||G.fase==='carico'){salto=2;somma=conto=0;return}
   somma+=vero;conto++;if(somma>900){const m=somma/conto;somma=conto=0;if(salto>0){salto--;return}if(mem.gra===0&&qua<3&&m>24){qualita(qua+(m>41?2:1));mem.q=qua;salva();salto=1}}}
-window.gioco={stile,rapitore,cavallo,CAPPELLI,metteCappello,camp,BAT,qualita,get qua(){return qua},get dpr(){return dpr},MOD,gallina,rex,morso,scena,cam,G,LIVELLI,mem,REG,oggetti,via,avvia,costruisci,apriMenu,zonaDopo,inf,get L(){return L},get LV(){return LV},get UOVA(){return UOVA},salta,anima,disegna,misura,mira:u=>G.bu=u};
-anima(.016);$('gioca').disabled=false;$('gioca').textContent='Scappa!';requestAnimationFrame(giroF);
+window.gioco={lancia,cartolina,tuorlo,get ris(){return G.ris},sfida,stile,rapitore,cavallo,CAPPELLI,metteCappello,camp,BAT,qualita,get qua(){return qua},get dpr(){return dpr},MOD,gallina,rex,morso,scena,cam,G,LIVELLI,mem,REG,oggetti,via,avvia,costruisci,apriMenu,zonaDopo,inf,get L(){return L},get LV(){return LV},get UOVA(){return UOVA},salta,anima,disegna,misura,mira:u=>G.bu=u};
+anima(.016);$('gioca').disabled=false;$('gioca').textContent=sfida?'Accetto la sfida':'Scappa!';if(sfida)$('aiuto').textContent='Un amico ti sfida: '+quanto(sfida.m,sfida.v)+(sfida.m==='avventura'?' nel livello «'+LIVELLI[sfida.i].nome+'»':'')+'. Fai di meglio!';requestAnimationFrame(giroF);
 })();
 </script>
 </body></html>
