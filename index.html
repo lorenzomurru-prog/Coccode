@@ -214,7 +214,7 @@ function genera(lv){const R=caso(lv.seme),q=(a,b)=>a+R()*(b-a),lato=()=>R()<.5?-
   s+=passo+ex;if(s>sel){o.push(['sella',s,q(-4,4)]);sel=1e9;s+=passo+6}}
  if(!lv.vendetta)o.unshift(['uovo',30,q(-3,3)]);return o.sort((a,b)=>a[1]-b[1])}
 function conMisto(l,lv){if(lv.vendetta)return l;const R=caso(lv.seme*31+991),o=[],fin=lv.L-(lv.arena||0)-34,lib=s=>{let m=99;for(const e of l){const a=e[1],b=a+(e[0]==='mais'?6.5:e[0]==='agguato'?9:0);m=min(m,s<a?a-s:s>b?s-b:0)}return m};
- for(let s=(lv.guida||0)+64;s<fin;s+=74+R()*22){let me=s,v=-1;for(let k=-14;k<=14;k+=1){const q=lib(s+k)-abs(k)*.04;if(q>v){v=q;me=s+k}}o.push(['misto',me,-5+R()*10])}
+ for(let s=(lv.guida||0)+64;s<fin;s+=98+R()*28){let me=s,v=-1;for(let k=-14;k<=14;k+=1){const q=lib(s+k)-abs(k)*.04;if(q>v){v=q;me=s+k}}o.push(['misto',me,-5+R()*10])}
  return[...l,...o].sort((a,b)=>a[1]-b[1])}
 let LV=LIVELLI[0],L=LV.L,LIV=[],FOSSI=[],UOVA=0;
 const cx=s=>sin(s*.017)*9+sin(s*.006+1)*10-sin(1)*10, dcx=s=>cos(s*.017)*.153+cos(s*.006+1)*.06;
@@ -841,7 +841,7 @@ function musica(dt){tMus-=dt;if(tMus>0||!ac)return;tMus=.16;const b=mus++;if(b%4
 let mem={cap:0,gra:0,q:0,record:0,partite:0,dif:1,liv:{},inf:0,ven:0,gio:null};try{Object.assign(mem,JSON.parse(localStorage.getItem('coccode')||'{}'))}catch(e){}
 const salva=()=>{try{localStorage.setItem('coccode',JSON.stringify(mem))}catch(e){}};
 const G={fase:'titolo',t:0,pausa:false};
-const DIFF=[{n:'Pulcino',vel:.87,res:.55,colpo:4,perdi:1},{n:'Gallina',vel:.96,res:.14,colpo:6,perdi:2},{n:'Gallo',vel:1.07,res:0,colpo:8,perdi:2}],D=()=>DIFF[sfOn?sfida.d:mem.dif]||DIFF[1];
+const DIFF=[{n:'Pulcino',vel:.87,res:.55,colpo:4,perdi:1},{n:'Gallina',vel:.98,res:-.1,colpo:7.5,perdi:2},{n:'Gallo',vel:1.08,res:-.18,colpo:9,perdi:2}],D=()=>DIFF[sfOn?sfida.d:mem.dif]||DIFF[1];
 let modo='avventura',ind=0,costruito='',narrata=false;const inf={n:0,m:0};
 // sfida ricevuta da un amico: ?sfida=modo.livello.seme.risultato.difficolta (solo numeri)
 const MODI=['avventura','infinita','giorno','vendetta'];let sfOn=false;
