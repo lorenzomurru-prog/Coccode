@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 0 #2b150caa}
-#specchio{position:absolute;top:12px;left:50%;translate:-50% 0;width:min(52vw,300px);aspect-ratio:2.3;border:7px solid var(--bruno);border-radius:16px;box-shadow:inset 0 0 0 2px #ffffff40,0 6px 16px #0006}
+#specchio{position:absolute;top:12px;left:50%;translate:-50% 0;width:min(52vw,300px,54vh);aspect-ratio:2.3;border:7px solid var(--bruno);border-radius:16px;box-shadow:inset 0 0 0 2px #ffffff40,0 6px 16px #0006}
 #specchio.vicino{border-color:var(--rosso)}
 #conta{position:absolute;top:16px;left:14px;font-size:30px;color:var(--tuorlo)}
 #conta small{display:block;font:700 13px Figtree,sans-serif;color:var(--panna);margin-top:3px}
@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #lancia{position:absolute;right:14px;bottom:52px;width:78px;height:78px;padding:0;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(closest-side,#2b150ce6 82%,#0000 84%),conic-gradient(var(--tuorlo) calc(var(--p,0)*1%),#2b150c99 0);display:grid;place-items:center}
 #lancia svg{width:34px}#lancia b{position:absolute;right:-2px;top:-4px;min-width:28px;height:28px;border-radius:14px;background:var(--rosso);font:700 16px/28px Figtree,sans-serif;text-shadow:none}
 #lancia.no svg{opacity:.35}#lancia.no b{background:#6b5348}#lancia:active{scale:.93}
-#specchio.grande{top:112px;width:min(78vw,460px);border-color:var(--tuorlo)}
+#specchio.grande{top:112px;width:min(78vw,460px,80vh);border-color:var(--tuorlo)}
 #hud.karate #msg{top:70%}
 #guidaP{position:absolute;left:50%;bottom:150px;translate:-50% 0;width:min(88vw,400px);display:flex;flex-direction:column;align-items:center;gap:8px}#guidaP[hidden]{display:none}
 #guidaT{margin:0;background:var(--panna);color:var(--bruno);text-shadow:none;border-radius:18px;padding:14px 20px;font:700 clamp(18px,5vw,22px)/1.25 Figtree,sans-serif;display:flex;align-items:center;gap:14px;text-align:left;box-shadow:0 8px 30px #0006}#guidaP.bene #guidaT{background:var(--tuorlo)}
@@ -288,9 +288,10 @@ orlo(mPelle,0xffc98a,.5);orlo(mLucido,0xffe2b0,.3);orlo(mOpaco,0xffd9a0,.2);
 const mPiuma=new T.MeshStandardMaterial({vertexColors:true,roughness:.58,side:T.DoubleSide});orlo(mPiuma,0xffd9a0,.55);
 // pelle dei modelli scolpiti: bordo illuminato, occhio bagnato e palpebra che si chiude (posizione dell'occhio in modelli.json)
 const tempoU={value:0};let nPelle=0;
-function pelleViva(m){const n=nPelle++;m.umo={value:new T.Vector4()};m.onBeforeCompile=q=>{q.uniforms.orC={value:col(0xffd9a0).multiplyScalar(.35)};q.uniforms.oc={value:new T.Vector3(...(m.oc||[0,0,0]))};q.uniforms.plC={value:col(m.pal||0)};q.uniforms.um=m.umo;q.uniforms.tmp=tempoU;q.uniforms.fs={value:n*1.7};
+function pelleViva(m){const n=nPelle++;m.umo={value:new T.Vector4()};m.onBeforeCompile=q=>{q.uniforms.orC={value:col(0xffd9a0).multiplyScalar(.35)};q.uniforms.oc={value:new T.Vector3(...(m.oc||[0,0,0]))};q.uniforms.plC={value:col(m.pal||0)};q.uniforms.um=m.umo;q.uniforms.vic=vicU;q.uniforms.tmp=tempoU;q.uniforms.fs={value:n*1.7};
   q.vertexShader='varying vec3 vO;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');
-  q.fragmentShader='uniform vec3 orC,oc,plC;uniform vec4 um;uniform float tmp,fs;varying vec3 vO;\n'+q.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  q.fragmentShader='uniform vec3 orC,oc,plC;uniform vec4 um;uniform float tmp,fs,vic;varying vec3 vO;\n'+q.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   if(vic>0.&&vViewPosition.z<vic&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>smoothstep(vic*.72,vic,vViewPosition.z))discard;
    if(oc.z>0.){vec2 e=(vO.yz-oc.xy)/(oc.z*(1.+um.x));float d=length(e);if(d<1.12){
    if(um.x>.02){vec3 bi=vec3(.93,.9,.78);float pu=mix(.46,.17,um.w);vec3 co_=mix(vec3(.015),bi,smoothstep(pu,pu+.1,length(e-vec2(0.,-.22+.12*um.w))));co_=mix(co_,mix(vec3(.05),bi,smoothstep(.38,.5,abs(fract(atan(e.y,e.x)/6.2832+d*1.7-tmp*1.4)-.5)*2.)),um.z);co_=mix(co_,vec3(.03,.02,.01),smoothstep(.86,.95,d));diffuseColor.rgb=mix(diffuseColor.rgb,co_,(1.-smoothstep(1.02,1.12,d))*min(1.,um.x*3.));}
    float b=fract((tmp+fs)*.27),g=smoothstep(0.,.02,b)*(1.-smoothstep(.035,.06,b)),ap=um.y*(.75-.55*e.y)+um.z*.45,l=max(step(1.-2.3*g-ap,e.x),step(e.x,-1.+um.y*.45))*step(.001,g+um.y+um.z)*(1.-smoothstep(1.02,1.1,d));diffuseColor.rgb=mix(diffuseColor.rgb,plC,l);roughnessFactor=mix(roughnessFactor,.05,(1.-smoothstep(.8,1.05,d))*(1.-l));}}`)
@@ -300,6 +301,7 @@ const ambS={value:new T.Color()},ambG={value:new T.Color()},LUCE_='\ntotalEmissi
 const ambra=q=>{q.uniforms.ambS=ambS;q.uniforms.ambG=ambG;q.fragmentShader='uniform vec3 ambS,ambG;\n'+q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>'+LUCE_)};
 // copia della pelle con un umore suo, per i capi
 function pelleSua(m){const n=new T.MeshStandardMaterial().copy(m);n.oc=m.oc;n.pal=m.pal;pelleViva(n);return n}
+const vicU={value:0};
 const mRoccia=new T.MeshLambertMaterial({vertexColors:true,map:teC});mRoccia.color.setScalar(1.9);mRoccia.onBeforeCompile=ambra;mRoccia.customProgramCacheKey=()=>'roccia';
 // terreno dipinto: sentiero e bordo hanno un disegno ciascuno, la tinta resta quella del mondo
 const grigia=new T.DataTexture(new Uint8Array([118,118,118,255]),1,1);grigia.needsUpdate=true;
@@ -1151,7 +1153,7 @@ const DINI=['raptor','trike','stego','anky','ptero','compi','agguato'];
 const macchie=new T.InstancedMesh(new T.PlaneGeometry(2,2).rotateX(-PI/2),new T.MeshBasicMaterial({map:nuvola,color:0x000000,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),60);macchie.frustumCulled=false;scena.add(macchie);
 function contatti(){let i=0;const m=(p,k,l,ry=0)=>{if(i<60){const f=max(0,1-p.y*.35);qt.setFromEuler(et.set(0,ry,0));mt.compose(V(p.x,.05,p.z),qt,V(k*f,1,l*f));macchie.setMatrixAt(i++,mt)}};if(gallina.visible&&G.fase!=='storia')m(gallina.position,.75,.95);for(const p of pulcini)if(p.visible)m(p.position,.34,.38);
  for(const o of oggetti)if(o.g&&o.g.visible&&abs(o.s-G.s)<70&&!o.volo&&abs(o.pu)<9){if(o.tipo==='trike'||o.tipo==='anky')m(o.g.position,2,3.4,o.g.rotation.y);if(o.tipo==='stego')m(o.g.position,1.7,4.6,o.g.rotation.y);if(o.tipo==='raptor'||o.tipo==='agguato')m(o.g.position,.8,2,o.g.rotation.y)}else if(o.tipo==='sasso'&&abs(o.s-G.s)<70)m(V(o.g.position.x,0,o.g.position.z),1.9,1.8);
- if(rex.visible)m(rex.position,3.2,5);macchie.count=i;macchie.instanceMatrix.needsUpdate=true}
+ if(rex.visible)m(rex.position,3.2,5);if(G.fase==='corsa'&&!G.boss&&!(G.capo&&G.capo.st!=='fine')&&!LV.vendetta&&G.vuoto<10){const k=liscio(10,2,G.vuoto);m(V(gallina.position.x*.5+cx(G.s-8)*.5,0,-G.s+lerp(13,3.5,k)),3.4,5.5);m(V(gallina.position.x,0,-G.s+lerp(9,.5,k)),1.7,2.8)}macchie.count=i;macchie.instanceMatrix.needsUpdate=true}
 function meteoreFinte(dt,z){for(const m of finte){m.t+=dt*(m.t<0?z*1.6:1+min(1,z)*.6);if(m.t<0)continue;if(!m.visible){m.visible=true;m.s=G.s+30+Math.random()*60;m.u=(Math.random()<.5?-1:1)*(14+Math.random()*20);m.y1=quota(m.u,m.s);m.k=.8+Math.random()*1.1;m.scale.setScalar(m.k)}
   const k=m.t/1.7;metti(m,m.s,m.u,lerp(62,m.y1,k));m.position.x+=(1-k)*22;m.rotation.x+=5*dt;fuoco(m.position,1,1,1.7*m.k,.5,.6);if(k>=1){const p=m.position.clone();p.y+=.5;scoppio(p,1.4*m.k);if(G.fase==='corsa'){S.boom();G.scossa=max(G.scossa,.16)}m.visible=false;m.t=-1.2-Math.random()*4}}}
 function anima(dt){
@@ -1219,11 +1221,11 @@ function anima(dt){
   if(G.fase==='titolo'){rs=MOD.t?-23:-14;cr=0;bocca=.35+.35*sin(t*1.3)}
   else if(G.fase==='intro'||G.fase==='storia'){const e=liscio(-5.2,-2.8,G.t);rs=lerp(G.t<-5.2?-130:-60,MOD.t?-17:-14,e)+max(0,G.t-1.5)*5;cr=G.t>1.5||e>0&&e<1?1:0;bocca=G.urlo>0?1:.2}
   else if(LV.vendetta&&(corre||fine)){rs=corre?s+lerp(40,9,s/L):(G.rs??s)+26*dt;bocca=.7+.3*sin(t*12)}
-  else if(corre){rs=s-11-G.vuoto*.75;if(G.urlo>0)bocca=1}
+  else if(corre){rs=s-(innerWidth/innerHeight<.8?24.2:22.8)-G.vuoto*.42;if(G.urlo>0)bocca=1}
   else if(G.fase==='volo'){rs=s-45;bocca=0}
   else if(G.fase==='vinto'&&G.boss&&G.boss.vinto){rs=s-60;bocca=0}
-  else if(G.fase==='vinto'){if(G.boss&&!G.arrB){G.arrB=1;G.rs=s-15}rs=min(L-7,(G.rs??s-15)+13*dt);cr=rs>=L-7?0:1;bocca=cr?.3:.6+.4*sin(t*9);if(!cr&&!G.arr){G.arr=1;S.ruggito();G.scossa=.5}}
-  else{rs=min(s-5.4,(G.rs??s-13)+16*dt);cr=rs>=s-5.5?0:1;bocca=cr?1:.5+.5*sin(t*15)}
+  else if(G.fase==='vinto'){if(G.boss&&!G.arrB){G.arrB=1;G.rs=s-15}rs=min(L-7,(G.rs??s-15)+20*dt);cr=rs>=L-7?0:1;bocca=cr?.3:.6+.4*sin(t*9);if(!cr&&!G.arr){G.arr=1;S.ruggito();G.scossa=.5}}
+  else{rs=min(s-5.4,(G.rs??s-13)+34*dt);cr=rs>=s-5.5?0:1;bocca=cr?1:.5+.5*sin(t*15)}
   if(!fine)G.arr=0;G.rs=rs;
   const pr=floor(G.fr/PI);if(cr)G.fr+=dt*6.2*(corre?G.v/REG.vel:1);if(floor(G.fr/PI)!==pr){const v=G.fase==='storia'||G.fase==='volo'||G.boss&&G.boss.vinto?0:corre?1-G.vuoto/REG.vuotoMax:.6;S.passo(.12+v*.5);if(rex.visible&&rex.position.y<.3){const l=floor(G.fr/PI)%2?1.25:-1.25;lasciaOrma(rex.position.x+l*cos(rex.rotation.y),rex.position.z-l*sin(rex.rotation.y)-cos(rex.rotation.y)*2.2,rex.rotation.y,2.9)}if(!fermo)G.scossa=max(G.scossa,.05+v*.13)}
   metti(rex,rs,corre?lerp(0,suStoria(s-9)[1],.7):0,0);rex.rotation.y=-Math.atan(dcx(rs));if(G.sciv>0&&corre&&!G.boss)G.fr+=dt*24;muoviRex(rex,G.fr,cr,G.sciv>0?1:bocca,t);rex.rotation.z=0;if(G.sciv>0&&corre&&!G.boss){const k=1-G.sciv/1.7,q=liscio(0,.22,k)*(1-liscio(.72,1,k));rex.rotation.z=q*1.25;rex.position.y=q*1.1+abs(sin(k*14))*.25*q;rex.testa.rotation.z+=sin(t*18)*.3*q;if(Math.random()<.5)polvere(rex.position,2,5,1.4,1.5,1)}if(LV.vendetta&&G.fase==='vinto'){rex.position.y=G.tf*15;rex.rotation.x=-G.tf*3}else rex.rotation.x=0;
@@ -1338,8 +1340,8 @@ addEventListener('resize',misura);
 function passata(m,da,a){m.uniforms.a.value=da.texture;quadro.material=m;ren.setRenderTarget(a);ren.render(scQ,cQ)}
 function disegna(){
   nF++;ren.shadowMap.needsUpdate=nF%QU().om===0;const sp=G.fase==='corsa'&&RS[2]>0&&!LV.vendetta&&!G.boss&&!(G.capo&&G.capo.st!=='fine');
-  ren.setRenderTarget(post?rPr:null);ren.clear();ren.render(scena,cam);
-  if(sp&&post&&(G.sciv>0||nF%QU().sp===0)){const s=G.s,pv=pezzi.filter(q=>q.visible&&(q.fine||q.da>s));pv.forEach(q=>q.visible=false);const v=morso.visible,gv=gallina.visible,cv_=cavallo.visible,cp=cupola.position.clone();camR.position.set(cx(s)+G.u*.8,2.8,-s-1.4);camR.lookAt(cx(s-14)+G.u*.45,4.1,-s+14);cupola.position.copy(camR.position);morso.visible=gallina.visible=cavallo.visible=false;ren.setRenderTarget(rS);ren.clear();ren.render(scena,camR);pv.forEach(q=>q.visible=true);morso.visible=v;gallina.visible=gv;cavallo.visible=cv_;cupola.position.copy(cp)}
+  vicU.value=G.fase==='corsa'&&!G.boss&&!(G.capo&&G.capo.st!=='fine')?(G.att?4:8.6):0;ren.setRenderTarget(post?rPr:null);ren.clear();ren.render(scena,cam);vicU.value=0;
+  if(sp&&post&&(G.sciv>0||nF%QU().sp===0)){const s=G.s,pv=pezzi.filter(q=>q.visible&&(q.fine||q.da>s));pv.forEach(q=>q.visible=false);const v=morso.visible,gv=gallina.visible,cv_=cavallo.visible,cp=cupola.position.clone();camR.position.set(cx(s)+G.u*.8,2.8,-s-1.4);{const z=G.sciv>0?1.3:lerp(2.1,1.05,liscio(1,22,G.vuoto));if(abs(camR.zoom-z)>.01){camR.zoom=z;camR.updateProjectionMatrix()}}camR.lookAt(cx(s-24)*.8+cx(s)*.2+G.u*.2,lerp(7.9,6,liscio(1,22,G.vuoto)),-s+24);cupola.position.copy(camR.position);morso.visible=gallina.visible=cavallo.visible=false;ren.setRenderTarget(rS);ren.clear();ren.render(scena,camR);pv.forEach(q=>q.visible=true);morso.visible=v;gallina.visible=gv;cavallo.visible=cv_;cupola.position.copy(cp)}
   if(!post)return;
   const W=rB1.width,H=rB1.height,d=mBl.uniforms.d.value;passata(mBr,rPr,rB1);for(const k of[1,2.4]){d.set(k/W,0);passata(mBl,rB1,rB2);d.set(0,k/H);passata(mBl,rB2,rB1)}
   mFi.uniforms.ve.value=fermo?0:G.fase==='corsa'&&(G.turbo>0)?.01*min(1,G.turbo):G.lento>0?.008:0;mFi.uniforms.b.value=rB1.texture;mFi.uniforms.px.value.set(1/rPr.width,1/rPr.height,QU().aa?0:1);mFi.uniforms.s.value=rS.texture;{const q=cam.position.clone().addScaledVector(sunU.value,500).project(cam),fr=cam.getWorldDirection(V(0,0,0)).dot(sunU.value);mFi.uniforms.g.value.set(q.x*.5+.5,q.y*.5+.5,QU().rag&&fr>0&&G.fase!=='storia'?fr*clamp(1.6-max(abs(q.x),abs(q.y))*.7,0,1):0)}
