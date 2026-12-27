@@ -1,5 +1,5 @@
 // Il gioco resta sul telefono e funziona anche senza rete. La versione cambia a ogni pubblicazione.
-const V='coccode-d9c03c5e92';
+const V='coccode-39b350e532';
 const FILE=["./", "a.webp", "ad.webp", "ambiente.json", "b.webp", "bd.webp", "c.webp", "foglie-a.webp", "foglie.webp", "h.webp", "hd.webp", "k.webp", "kd.webp", "legno-d.webp", "legno.webp", "modelli.json", "morto-d.webp", "morto.webp", "p.webp", "pd.webp", "pino-d.webp", "pino.webp", "r.webp", "rd.webp", "s.webp", "sasso-d.webp", "sasso.webp", "sd.webp", "t.webp", "td.webp", "ter-bosco.webp", "ter-cenere.webp", "ter-erba.webp", "ter-fango.webp", "ter-ghiaccio.webp", "ter-lava.webp", "ter-neve.webp", "ter-terra.webp", "three.min.js", "icona-192.png", "manifest.webmanifest", "suoni/botta.mp3", "suoni/cocco.mp3", "suoni/fumo.mp3", "suoni/m_cenere.mp3", "suoni/m_giungla.mp3", "suoni/m_neve.mp3", "suoni/m_palude.mp3", "suoni/m_prato.mp3", "suoni/m_vulcano.mp3", "suoni/meteora.mp3", "suoni/panico.mp3", "suoni/passo.mp3", "suoni/pio.mp3", "suoni/ptero.mp3", "suoni/raptor.mp3", "suoni/rex.mp3", "suoni/scoppio.mp3", "suoni/splash.mp3", "suoni/trike.mp3"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(FILE.map(f=>c.add(new Request(f,{cache:'no-cache'})))))));
 self.addEventListener('message',e=>{if(e.data==='subito')self.skipWaiting()});
