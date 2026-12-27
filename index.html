@@ -92,8 +92,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 <section id="inizio" class="vel">
   <div><h1>Coccodè!</h1><p>Dormiva beata nel pollaio.<br>Si è svegliata nel Giurassico.</p></div>
-  <div class="giu"><button id="gioca" class="go" disabled>Carico la valle…</button>
-  <button id="apri" class="alt">Livelli e modalità</button>
+  <div class="giu"><div id="scelta"><button id="mPrec" aria-label="Mondo precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mNome"></button><button id="mSucc" aria-label="Mondo successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="gioca" class="go" disabled>Carico la valle…</button>
+  <button id="apri" class="alt">Mondi, modalità e opzioni</button>
   <button id="installa" class="alt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Scarica l’app</button>
   <p id="aiuto">Salva le uova e salvati la pelle! Trascina il dito per spostarti, tocca per saltare. Tocca l’uovo per lanciare indietro, trascinalo in su per lanciare avanti.</p></div>
 </section>
@@ -110,22 +110,40 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #dif,#gra,#vib,#cappelli{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cappelli small{display:block;font-weight:500;font-size:13px}#cappelli button:disabled{opacity:.5}#ntot{font-weight:500;font-size:14px}
 #dif button,#gra button,#vib button,#cappelli button{background:#2b150c12;border-radius:14px;padding:10px 4px;font-weight:700}
 #dif button[aria-pressed=true],#gra button[aria-pressed=true],#vib button[aria-pressed=true],#cappelli button[aria-pressed=true]{background:var(--bruno);color:var(--panna)}
-.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.griglia button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;min-height:128px;padding:12px;border-radius:18px;color:#fff;font-weight:700;font-size:17px;line-height:1.2;text-shadow:0 1px 5px #000a}
-.griglia button:disabled{filter:grayscale(.85) brightness(.75);cursor:default}
-.griglia span{font-weight:500;font-size:14px;margin-top:4px}.griglia .st{justify-content:flex-start;margin:6px 0 0;gap:3px}.griglia .st svg{width:19px}.griglia .st path{fill:#fff5}.griglia .st .si{fill:#ffd23c}
-.modi{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#menu header{padding-bottom:12px}#menu .scheda>h3:first-child{margin-top:18px}
+#schede{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff6e2;padding:6px 0 10px}
+#schede button{border-radius:12px;padding:0 2px;font-weight:700;font-size:15px;background:none}#schede button[aria-selected=true]{background:var(--rosso);color:var(--panna)}
+#punto,#ntot{margin:8px 2px 14px;font-weight:500}
+#livelli{display:grid;gap:10px;position:relative}#livelli::before{content:"";position:absolute;left:37px;top:30px;bottom:30px;border-left:5px dotted #2b150c33}
+#livelli button{position:relative;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;text-align:left;padding:12px;min-height:88px;border-radius:20px;color:#fff;text-shadow:0 1px 4px #000c;border:4px solid transparent;background-origin:border-box!important}
+#livelli b.n{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--panna);color:var(--bruno);text-shadow:none;font:400 25px/1 "Bowlby One",Impact,sans-serif}
+#livelli strong{display:block;font-size:19px;line-height:1.15}#livelli em{display:block;font-style:normal;font-weight:500;font-size:14px;margin-top:3px}
+#livelli .st{margin:0;gap:2px}#livelli .st svg{width:20px}#livelli .st path{fill:#0005}#livelli .st .si{fill:#ffd23c}
+#livelli .ora{border-color:var(--rosso);box-shadow:0 0 0 3px var(--tuorlo)}#livelli .ora b.n{background:var(--rosso);color:var(--panna)}#livelli .via{background:var(--rosso);color:var(--panna);border-radius:12px;padding:9px 13px;font-weight:700;text-shadow:none}
+#livelli button:disabled{background:#d9cdb6!important;color:#5f5040;text-shadow:none;cursor:default}#livelli button:disabled b.n{background:#fff8}#livelli b.n svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#modi{display:grid;gap:10px;margin-top:8px}#modi button{display:grid;align-content:end;text-align:left;min-height:104px;padding:14px 16px;border-radius:20px;color:#fff;font-weight:700;font-size:21px;line-height:1.2;text-shadow:0 1px 5px #000a}#modi span{font-weight:500;font-size:15px;margin-top:4px}
+#cappelli{gap:10px}#cappelli button{min-height:64px}
+#scelta{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-bottom:10px}#scelta>button{border-radius:16px;background:#2b150cd0;display:grid;place-items:center;min-height:60px}#scelta svg{width:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#scelta>button:disabled{opacity:.35;cursor:default}
+#mNome{text-shadow:0 1px 4px #000c;line-height:1.2;padding:6px 8px;border:3px solid var(--panna)!important}#mNome small{display:block;font-weight:500;font-size:14px}#mNome strong{font-size:18px}#mNome .st{margin:3px 0 0;gap:2px}#mNome .st svg{width:17px;stroke:none}#mNome .st path{fill:#0006}#mNome .st .si{fill:#ffd23c}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}.due .alt[hidden]+.alt{grid-column:1/-1}
+#ancora small{display:block;margin:6px 0 0;font:500 15px/1.1 Figtree,sans-serif}
+#fmondi{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}#fmondi:empty{display:none}#fmondi button{min-height:46px;padding:0;border-radius:12px;color:#fff;font:400 18px/1 "Bowlby One",Impact,sans-serif;text-shadow:0 1px 4px #000c;border:3px solid transparent;background-origin:border-box!important}#fmondi button[aria-current]{border-color:var(--bruno)}#fmondi button:disabled{background:#2b150c1f!important;color:#2b150c66;text-shadow:none;cursor:default}
+#fine .carta{padding:20px 20px 18px;pointer-events:auto;max-height:100%;overflow-y:auto}#fine .num{font-size:50px;margin:10px 0 2px}#fine .carta p{margin-bottom:12px}#fine .st{margin-bottom:12px}#fine .carta small#fs{margin-top:12px}
+#pausaC{justify-content:center;background:#2b150c99;pointer-events:auto}#pausaC .carta h2{font-size:36px}#pausaC p{margin:8px 0 18px;font-weight:700}
+@media (max-height:520px){.vel{padding:10px 16px}#fine .carta{width:min(100%,620px);padding:12px 16px}#fine .num{display:inline;font-size:30px;margin-right:8px}#fine .carta h2{font-size:24px}#fine p{font-size:15px;margin:4px 0 8px!important}#fine .st svg{width:24px}#fine .st{margin-bottom:8px}#fine .go{padding:12px;font-size:20px!important}#fine .alt{margin-top:8px;padding:8px}#fmondi{margin-top:8px}#fine small#fs{display:none!important}.vel h1{font-size:46px}#inizio .giu{width:min(100%,520px)}#inizio #aiuto{display:none}#scelta{margin-bottom:6px}#inizio .go{padding:12px}#inizio .alt{margin-top:7px;padding:8px}}
 #carico{position:fixed;inset:0;background:#2b150c;display:grid;place-items:center;text-align:center;font:400 28px/1.2 "Bowlby One",Impact,sans-serif;color:var(--tuorlo);padding:20px}
 </style>
 <section id="menu" hidden><div>
- <header><h2>Scegli la fuga</h2><button id="chiudi">Chiudi</button></header>
- <h3>Difficoltà</h3><div id="dif"></div>
+ <header><h2>Dove scappiamo?</h2><button id="chiudi">Indietro</button></header>
+ <nav id="schede" role="tablist"><button role="tab" data-t="mondi">Mondi</button><button role="tab" data-t="modalita">Modalità</button><button role="tab" data-t="cappelliT">Cappelli</button><button role="tab" data-t="opzioni">Opzioni</button></nav>
+ <div class="scheda" id="mondi"><p id="punto"></p><div id="livelli"></div></div>
+ <div class="scheda" id="modalita" hidden><div id="modi"></div></div>
+ <div class="scheda" id="cappelliT" hidden><p id="ntot"></p><div id="cappelli"></div></div>
+ <div class="scheda" id="opzioni" hidden><h3>Difficoltà</h3><div id="dif"></div>
  <h3>Grafica</h3><div id="gra" class="tre"></div><p id="diag" style="margin:6px 2px 0;font-size:12px;opacity:.65"></p>
- <div id="vibra" hidden><h3>Vibrazione</h3><div id="vib" class="tre"></div></div>
- <h3>Guardaroba <span id="ntot"></span></h3><div id="cappelli"></div>
- <h3>Avventura</h3><div id="livelli" class="griglia"></div>
- <h3>Altre modalità</h3><div id="modi" class="griglia modi"></div>
+ <div id="vibra" hidden><h3>Vibrazione</h3><div id="vib" class="tre"></div></div></div>
 </div></section>
+<section id="pausaC" class="vel" hidden><div class="carta"><h2>Pausa</h2><p id="pDove"></p><button id="pRiprendi" class="go">Riprendi</button><div class="due"><button id="pRifai" class="alt">Ricomincia</button><button id="pMondi" class="alt">Tutti i mondi</button></div></div></section>
 <div id="carico" hidden></div>
 <style>
 #storia{position:fixed;inset:0;pointer-events:none}
@@ -139,7 +157,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="lampo"></div>
 <section id="fine" class="vel" hidden><div class="carta">
   <h2 id="ft"></h2><div class="num" id="fn"></div><p id="fp"></p>
-  <div id="fst" class="st"></div><button id="ancora" class="go">Riprova</button><button id="foto" class="alt">Cartolina: sfida un amico</button><button id="torna" class="alt">Livelli e modalità</button><small id="fs"></small>
+  <div id="fst" class="st"></div><button id="ancora" class="go">Riprova</button><div class="due"><button id="rifai" class="alt">Rigioca</button><button id="torna" class="alt">Tutti i mondi</button></div><div id="fmondi" aria-label="Vai a un mondo"></div><button id="foto" class="alt">Cartolina: sfida un amico</button><small id="fs"></small>
 </div></section>
 
 <style>
@@ -867,21 +885,28 @@ function mondoPer(){
   if(modo==='vendetta')return{nome:'La vendetta',zone:[[0,'prato'],[420,'giungla']],L:880,seme:77,d:.5,passo:10.5,vendetta:1,vulcano:1,tipi:{raptor:3,trike:3,compi:3,stego:2,anky:2,ptero:1}};
   const n=inf.n;return{nome:'Zona '+(n+1),zone:[[0,ZN[(inf.s+n*(1+inf.s%2*4))%6]]],L:480,seme:inf.s*31+n*97+5,d:min(1,.2+n*.12),tipi:TUTTI,vulcano:n%2===0}}
 // prepara il mondo se serve, poi parte
-function avvia(m,i,st,sf=false){audio();if(mem.gra===0&&qua>0&&scala===1&&bene>12&&qua-1>(mem.no??-1)){bene=0;qualita(qua-1);mem.q=qua;salva()}sfOn=sf&&!!sfida;modo=m;ind=i;$('menu').hidden=true;if(m==='infinita'){inf.n=inf.m=0;inf.s=sfOn?sfida.s:1+floor(Math.random()*5000)}
+function avvia(m,i,st,sf=false){audio();if(mem.gra===0&&qua>0&&scala===1&&bene>12&&qua-1>(mem.no??-1)){bene=0;qualita(qua-1);mem.q=qua;salva()}sfOn=sf&&!!sfida;if(sfOn)sfidaFatta=true;modo=m;ind=i;if(m==='avventura'&&!sfOn){sel=i;mem.ult=i}$('menu').hidden=$('pausaC').hidden=true;if(m==='infinita'){inf.n=inf.m=0;inf.s=sfOn?sfida.s:1+floor(Math.random()*5000)}
   const lv=mondoPer(),k=m+i+lv.seme+(lv.guida?'g':'');if(k===costruito){via(st);return}
-  $('carico').textContent=lv.nome;$('carico').hidden=false;$('fine').hidden=$('inizio').hidden=true;G.fase='carico';setTimeout(()=>{costruisci(lv);costruito=k;via(st);disegna();$('carico').hidden=true},60)}
+  $('carico').innerHTML=m==='avventura'?`<div><small style="display:block;font:700 18px Figtree,sans-serif;color:var(--panna);margin-bottom:10px">Mondo ${i+1}</small>${lv.nome}</div>`:lv.nome;$('carico').hidden=false;$('fine').hidden=$('inizio').hidden=true;G.fase='carico';setTimeout(()=>{costruisci(lv);costruito=k;via(st);disegna();$('carico').hidden=true},60)}
 function zonaDopo(){const n=G.fila.length,vu=G.vuoto,u=G.u,{bombe,chicchi,lanci,ogg}=G;inf.m+=L;inf.n++;costruisci(mondoPer());costruito='inf';azzera();Object.assign(G,{bombe,chicchi,lanci,ogg});contaUova();G.fase='corsa';G.vuoto=min(REG.vuotoMax,vu+8);G.u=G.bu=u;G.inv=1.5;for(let i=0;i<n;i++){const p=pulcini[i];p.visible=true;p.nato=0;G.fila.push(p)}G.storia=G.storia.map(q=>[q[0],u,0]);$('np').textContent=n;G.cp=null;G.lampo=1;msg('Zona '+(inf.n+1),1.4);S.vinto()}
 const stelle=n=>[1,2,3].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${i<=n?'si':''}" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>`).join('');
-const aperto=i=>i===0||!!mem.liv[i-1];
-function apriMenu(){ripresa=null;G.fase='titolo';azzera();G.fase='titolo';$('fine').hidden=$('inizio').hidden=$('hud').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;
+const aperto=i=>i===0||!!mem.liv[i-1],finiti=()=>LIVELLI.every((l,i)=>mem.liv[i]);
+// mondo proposto: il primo ancora da finire, altrimenti l'ultimo giocato
+let sel=0;const proposto=()=>{const i=LIVELLI.findIndex((l,i)=>!mem.liv[i]);return i<0?mem.ult??0:i};
+const NCAPO={trike:'Triceratopo',raptor:'banda dei raptor',ptero:'Pterodattilo',stego:'Stegosauro'},capoDi=l=>l.capo?NCAPO[l.capo]:'T-Rex';
+function titolo(){const l=LIVELLI[sel],q=mem.liv[sel],sf_=sfida&&!sfidaFatta;$('scelta').hidden=!!sf_||!mem.partite;$('mNome').innerHTML=`<small>Mondo ${sel+1} di 6</small><strong>${l.nome}</strong><div class="st" role="img" aria-label="${q?q.s:0} stelle su 3">${stelle(q?q.s:0)}</div>`;$('mNome').style.background='linear-gradient(#140a0680,#140a0680),'+l.sf;$('mPrec').disabled=sel===0;$('mSucc').disabled=sel===5||!aperto(sel+1);if(!$('gioca').disabled)$('gioca').textContent=sf_?'Accetto la sfida':'Scappa!';if(!sf_)$('aiuto').hidden=mem.partite>3}
+let sfidaFatta=false;
+function aScheda(t){for(const b of $('schede').children)b.setAttribute('aria-selected',b.dataset.t===t);for(const d of document.querySelectorAll('.scheda'))d.hidden=d.id!==t;$('menu').scrollTop=0}
+function apriMenu(t='mondi'){ripresa=null;aScheda(t);G.fase='titolo';azzera();G.fase='titolo';$('fine').hidden=$('inizio').hidden=$('hud').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;
   $('dif').innerHTML=DIFF.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===mem.dif}">${d.n}</button>`).join('');
   $('gra').innerHTML=['Automatica','Alta','Leggera'].map((d,i)=>`<button data-g="${i}" aria-pressed="${i===mem.gra}">${d}</button>`).join('');
   $('diag').textContent=scheda();$('vibra').hidden=!(navigator.vibrate&&matchMedia('(pointer:coarse)').matches);$('vib').innerHTML=['Spenta','Accesa'].map((d,i)=>`<button data-v="${i}" aria-pressed="${i===(mem.vib===0?0:1)}">${d}</button>`).join('');
-  $('ntot').textContent='· '+stelleTot()+' stelle su 18';$('cappelli').innerHTML=CAPPELLI.map((c,i)=>{const a=stelleTot()>=c.s;return`<button data-c="${i}" ${a?'':'disabled'} aria-pressed="${i===(mem.cap||0)}">${c.n}${a?'':`<small>${c.s} stelle</small>`}</button>`}).join('');
-  $('livelli').innerHTML=LIVELLI.map((l,i)=>{const q=mem.liv[i],a=aperto(i);return`<button data-m="avventura" data-i="${i}" ${a?'':'disabled'} style="background:${l.sf}">${i+1}. ${l.nome}${a?`<div class="st" role="img" aria-label="${q?q.s:0} stelle su 3">${stelle(q?q.s:0)}</div>`:`<span>Finisci il livello ${i}</span>`}</button>`}).join('');
+  $('ntot').textContent='Hai '+stelleTot()+' stelle su 18. Ogni mondo ne dà fino a 3: più pulcini salvi, più ne prendi.';$('cappelli').innerHTML=CAPPELLI.map((c,i)=>{const a=stelleTot()>=c.s;return`<button data-c="${i}" ${a?'':'disabled'} aria-pressed="${i===(mem.cap||0)}">${c.n}${a?'':`<small>${c.s} stelle</small>`}</button>`}).join('');
+  const ora=finiti()?-1:proposto(),manca=18-stelleTot();$('punto').textContent=ora>=0?(ora?'Hai finito '+ora+(ora===1?' mondo':' mondi')+' su 6. Arriva alla tana per aprire il prossimo.':'Arriva alla tana con i pulcini e si apre il mondo dopo.'):manca?'Avventura finita! Ti mancano '+manca+(manca===1?' stella':' stelle')+': tocca un mondo per riprovarci.':'Avventura finita con tutte le stelle. Leggenda del pollaio!';
+  $('livelli').innerHTML=LIVELLI.map((l,i)=>{const q=mem.liv[i],a=aperto(i);return`<button data-m="avventura" data-i="${i}" ${a?'':'disabled'} class="${i===ora?'ora':''}" style="background:linear-gradient(90deg,#140a06b0,#140a0650),${l.sf}"><b class="n">${a?i+1:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>'}</b><span><strong>${l.nome}</strong><em>${a?'Capo: '+capoDi(l)+(q?'<br>Record: '+q.b+(q.b===1?' pulcino':' pulcini'):''):'Si apre finendo il mondo '+i}</em></span>${!a?'':i===ora?'<span class="via">Gioca</span>':`<div class="st" role="img" aria-label="${q?q.s:0} stelle su 3">${stelle(q?q.s:0)}</div>`}</button>`}).join('');
   const g=mem.gio&&mem.gio.d===oggi()?mem.gio.p:0;
   $('modi').innerHTML=[['infinita','Fuga infinita','Zone sempre nuove, sempre più dure. '+(mem.inf?'Record '+mem.inf+' m':'Quanto resisti?'),'linear-gradient(120deg,#2f7a62,#0f3a34)'],['giorno','Sfida del giorno','Oggi uguale per tutti. '+(g?'Il tuo migliore: '+g+' punti':'Non ancora giocata'),'linear-gradient(120deg,#e0862a,#a8341a)'],['vendetta','La vendetta','Gallina gigante: ora scappano loro. '+(mem.ven?'Record '+mem.ven:'Travolgili tutti'),'linear-gradient(120deg,#d62a1c,#6a1030)']].map(([m,n,d,s])=>`<button data-m="${m}" data-i="0" style="background:${s}">${n}<span>${d}</span></button>`).join('')}
-$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='chiudi'){$('menu').hidden=true;$('inizio').hidden=false;return}if(b.dataset.d){mem.dif=+b.dataset.d;salva();for(const x of $('dif').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.v){mem.vib=+b.dataset.v;salva();vibra(60);for(const x of $('vib').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.c){mem.cap=+b.dataset.c;salva();metteCappello();for(const x of $('cappelli').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.g){mem.gra=+b.dataset.g;if(!mem.gra)mem.q=0;salva();qualita(mem.gra===2?3:0);for(const x of $('gra').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.m)avvia(b.dataset.m,+b.dataset.i,b.dataset.m==='avventura'&&+b.dataset.i===0&&!narrata)});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='chiudi'){$('menu').hidden=true;$('inizio').hidden=false;titolo();return}if(b.dataset.t){aScheda(b.dataset.t);return}if(b.dataset.d){mem.dif=+b.dataset.d;salva();for(const x of $('dif').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.v){mem.vib=+b.dataset.v;salva();vibra(60);for(const x of $('vib').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.c){mem.cap=+b.dataset.c;salva();metteCappello();for(const x of $('cappelli').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.g){mem.gra=+b.dataset.g;if(!mem.gra)mem.q=0;salva();qualita(mem.gra===2?3:0);for(const x of $('gra').children)x.setAttribute('aria-pressed',x===b);return}if(b.dataset.m)avvia(b.dataset.m,+b.dataset.i,b.dataset.m==='avventura'&&+b.dataset.i===0&&!narrata)});
 const tasti={};let premuto=false,tMsg=0;
 function msg(t,d=1.1){$('msg').textContent=t;$('msg').style.opacity=1;tMsg=d}
 function azzera(){viaOrme();
@@ -1161,13 +1186,17 @@ function finita(vinto){G.att=null;viaBoss();$('duello').hidden=true;G.fase=vinto
   if(modo==='vendetta'){G.nuovo=G.botte>mem.ven;mem.ven=max(mem.ven,G.botte)}salva();
   G.ris=modo==='avventura'?(vinto?1000+n:min(99,Math.round(G.s/L*100))):modo==='vendetta'?G.botte:G.punti;
   if(vinto){S.vinto();S.cocco()}else{S.ruggito();const p=gallina.position.clone();p.y+=1;sbuffo(p,60,0xd57a35,5,.11,6,1.8,1)}}
+let dopo=null;
 function cartello(){const v=G.fase==='vinto',n=G.fila.length,m=modo,T_=(a,b,c)=>{$('ft').textContent=a;$('fn').textContent=b;$('fp').textContent=c};$('hud').hidden=true;$('fine').hidden=false;const rec=G.nuovo?' Nuovo record!':'';
   if(m==='vendetta')T_('Giustizia è fatta!',G.botte,'dinosauri travolti, più un T-Rex in orbita.'+rec);
   else if(m==='infinita')T_('Che corsa!',G.punti+' m','fino alla zona '+(inf.n+1)+', con '+n+' pulcini.'+(rec||' Record '+mem.inf+' m.'));
   else if(m==='giorno')T_(v?'Sfida completata!':'Quasi…',G.punti,'punti di oggi. Domani cambia tutto.'+rec);
   else if(v)T_(G.st===3?'Mamma leggendaria!':G.st===2?'Tutti nella tana!':'Salva per un pelo!',n+' su '+UOVA,(n===1?'pulcino salvato.':'pulcini salvati.')+(G.boss&&G.boss.vinto&&!G.boss.resa?' T-Rex nel vulcano!':'')+(G.sblocco?' Nuovo cappello: '+G.sblocco+'!':'')+(ind===5?' Hai finito l’avventura!':G.st<3?' Con il 70% prendi tre stelle.':''));
-  else T_(G.boss?'A un passo dalla tana':'Preso il volo… nella bocca',Math.round(G.s/L*100)+'%','della strada verso la tana. '+(n>7?'Con '+n+' pulcini in fila serve più mais.':mem.dif>0?'Troppo dura? Nel menu c’è la difficoltà Pulcino.':'Ogni botta avvicina il T-Rex.'));
-  $('fst').innerHTML=m==='avventura'&&v?stelle(G.st):'';$('ancora').textContent=v&&m==='avventura'?(ind<5?'Prossimo livello':'Rigioca'):v?'Ancora!':G.boss?'Riprova il duello':'Riprova';$('fs').textContent='Partite giocate su questo dispositivo: '+mem.partite;if(sfOn){$('ft').textContent=G.ris>sfida.v?'Sfida vinta!':G.ris===sfida.v?'Pareggio!':'Sfida persa';$('fp').textContent+=' Il tuo amico: '+quanto(sfida.m,sfida.v)+'.'}$('ancora').focus({preventScroll:true})}
+  else T_(G.boss?'A un passo dalla tana':'Preso il volo… nella bocca',Math.round(G.s/L*100)+'%','della strada verso la tana. '+(n>7?'Con '+n+' pulcini in fila serve più mais.':mem.dif>0?'Troppo dura? Nelle opzioni c’è la difficoltà Pulcino.':'Ogni botta avvicina il T-Rex.'));
+  $('fst').innerHTML=m==='avventura'&&v?stelle(G.st):'';{const A=m==='avventura'&&!sfOn;dopo=null;if(A&&v){if(ind<5)dopo=['avventura',ind+1];else{let k=-1;LIVELLI.forEach((l,i)=>{const s=mem.liv[i]?mem.liv[i].s:0;if(s<3&&(k<0||s<(mem.liv[k]?mem.liv[k].s:0)))k=i});dopo=k<0||k===5?['infinita',0]:['avventura',k]}sel=dopo[0]==='avventura'?dopo[1]:5}
+   $('ancora').innerHTML=dopo?dopo[0]==='infinita'?'Fuga infinita<small>Quanto resisti?</small>':(ind<5?'Prossimo mondo':'Mondo '+(dopo[1]+1))+`<small>${ind<5?dopo[1]+1+'. ':''}${LIVELLI[dopo[1]].nome}${ind<5?'':': ti mancano stelle'}</small>`:sfOn?'Riprova la sfida':v?'Ancora!':G.boss?'Riprova il duello':'Riprova';
+   $('rifai').hidden=!(A&&v||G.fase==='preso'&&G.boss);$('rifai').textContent=v?'Rigioca questo':'Ricomincia';$('torna').textContent=A?'Tutti i mondi':'Mondi e modalità';
+   $('fmondi').innerHTML=A?LIVELLI.map((l,i)=>`<button data-i="${i}" ${aperto(i)?'':'disabled'} ${i===ind?'aria-current="true"':''} style="background:linear-gradient(#140a0655,#140a0655),${l.sf}" aria-label="Mondo ${i+1}: ${l.nome}">${i+1}</button>`).join(''):'';$('fine').querySelector('.carta').scrollTop=0}$('fs').textContent='Partite giocate su questo dispositivo: '+mem.partite;if(sfOn){$('ft').textContent=G.ris>sfida.v?'Sfida vinta!':G.ris===sfida.v?'Pareggio!':'Sfida persa';$('fp').textContent+=' Il tuo amico: '+quanto(sfida.m,sfida.v)+'.'}$('ancora').focus({preventScroll:true})}
 
 /* ---------- comandi ---------- */
 const cv=$('c');let dito=null;
@@ -1179,7 +1208,7 @@ const su=e=>{if(!dito||e.pointerId!==dito.id){premuto=false;return}if(!subito()&
 cv.addEventListener('pointerup',su);cv.addEventListener('pointercancel',e=>{dito=null;premuto=false});
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)&&(G.fase==='corsa'||G.fase==='volo'))e.preventDefault();if(e.repeat)return;tasti[e.code]=1;if(['Space','ArrowUp','KeyW'].includes(e.code)){salta();premuto=true}if(['ArrowDown','KeyS','KeyE'].includes(e.code)){e.preventDefault();lancia()}if(e.code==='KeyF')lancia(true);if(e.code==='Escape'&&!$('posta').hidden){$('posta').hidden=true;return}if(e.code==='KeyP'||e.code==='Escape')pausa()});
 addEventListener('keyup',e=>{tasti[e.code]=0;if(['Space','ArrowUp','KeyW'].includes(e.code))premuto=false});
-function pausa(v=!G.pausa){if(G.fase!=='corsa'&&G.fase!=='volo')v=false;G.pausa=v;if(ac)v?ac.suspend():ac.resume();$('pausa').setAttribute('aria-label',v?'Riprendi':'Pausa');$('pausa').querySelector('path').setAttribute('d',v?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');if(v)msg('Pausa',1e9);else tMsg=.01}
+function pausa(v=!G.pausa){if(G.fase!=='corsa'&&G.fase!=='volo')v=false;G.pausa=v;if(ac)v?ac.suspend():ac.resume();$('pausa').setAttribute('aria-label',v?'Riprendi':'Pausa');$('pausa').querySelector('path').setAttribute('d',v?'M8 5l11 7-11 7z':'M8 5v14M16 5v14');$('pausaC').hidden=!v;if(v){$('pDove').textContent=modo==='avventura'?'Mondo '+(ind+1)+': '+LIVELLI[ind].nome:LV.nome;$('pRiprendi').focus({preventScroll:true})}}
 {const b=$('lancia');let y0=null;b.addEventListener('pointerdown',e=>{e.preventDefault();y0=e.clientY;try{b.setPointerCapture(e.pointerId)}catch(_){}});
  b.addEventListener('pointermove',e=>{if(y0===null)return;const k=clamp(y0-e.clientY,0,46);b.style.transform=k>4?`translateY(${-k*.6}px)`:'';if(k>26){y0=null;b.style.transform='';lancia(true)}});
  b.addEventListener('pointerup',()=>{if(y0===null)return;y0=null;b.style.transform='';lancia()});b.addEventListener('pointercancel',()=>{y0=null;b.style.transform=''})}$('lancia').addEventListener('click',e=>{if(e.detail===0)lancia()});
@@ -1187,8 +1216,10 @@ $('pausa').onclick=e=>{e.currentTarget.blur();pausa()};
 $('saltaG').onclick=()=>fineGuida();
 $('muto').onclick=e=>{e.currentTarget.blur();muto=!muto;if(uscita)uscita.gain.value=muto?0:.5;$('onde').style.display=muto?'none':'';$('muto').setAttribute('aria-label',muto?'Audio spento':'Audio acceso')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa(true);ac&&ac.suspend()}else ac&&ac.resume()});
-$('gioca').onclick=()=>{if(sfida){avvia(sfida.m,sfida.i,!narrata&&sfida.m!=='vendetta',true);return}let i=0;while(i<5&&mem.liv[i])i++;avvia('avventura',i,!narrata)};$('apri').onclick=$('torna').onclick=()=>apriMenu();
-$('ancora').onclick=()=>{if(modo==='avventura'&&G.fase==='vinto'&&ind<5)avvia('avventura',ind+1,false);else{if(G.fase==='preso'&&G.boss)ripresa=G.entr;avvia(modo,ind,false,sfOn)}};$('salta').onclick=saltaStoria;
+$('gioca').onclick=()=>{if(sfida&&!sfidaFatta){avvia(sfida.m,sfida.i,!narrata&&sfida.m!=='vendetta',true);return}avvia('avventura',sel,!narrata&&sel===0)};$('mPrec').onclick=()=>{sel=max(0,sel-1);titolo()};$('mSucc').onclick=()=>{if(sel<5&&aperto(sel+1))sel++;titolo()};$('mNome').onclick=()=>apriMenu();$('apri').onclick=$('torna').onclick=()=>apriMenu();
+$('ancora').onclick=()=>{if(dopo){avvia(dopo[0],dopo[1],false);return}if(G.fase==='preso'&&G.boss)ripresa=G.entr;avvia(modo,ind,false,sfOn)};$('rifai').onclick=()=>avvia(modo,ind,false,sfOn);$('fmondi').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)avvia('avventura',+b.dataset.i,false)};
+$('pRiprendi').onclick=()=>pausa(false);$('pRifai').onclick=()=>{pausa(false);avvia(modo,ind,false,sfOn)};$('pMondi').onclick=()=>{pausa(false);$('ritmo').hidden=true;$('rosso').style.opacity=0;apriMenu()};
+$('salta').onclick=saltaStoria;
 
 /* ---------- simulazione ---------- */
 const suStoria=s=>{const h=G.storia;let i=h.length-1;while(i>0&&h[i][0]>s)i--;return h[i]};
@@ -1533,8 +1564,8 @@ function giroF(ora){requestAnimationFrame(giroF);if(!attivo)return;const vero=or
   if(vero>450||G.pausa||G.fase==='carico'){salto=3;somma=conto=0;return}
   somma+=vero;conto++;if(somma>900){const m=somma/conto;somma=conto=0;if(salto>0){salto--;return}if(qua===0&&hd>=0&&++hd>4){hd=-1;caricaHD()}if(mem.gra)return;if(m>21.5){bene=0;if(++male_<2)return;male_=0;salto=2;if(su_>0){su_=-1}if(scala>.75&&m<34){scala=max(.72,scala*.85);misura()}else if(qua<3){mem.no=max(mem.no??-1,qua);scala=1;qualita(qua+(m>41?2:1));mem.q=qua;salva()}else if(scala>.75){scala=.72;misura()}}
    else{male_=0;if(m<17.8&&++bene>7&&scala<1&&su_>=0){bene=0;su_=1;scala=min(1,scala/.85);misura();salto=1}}}}
-window.gioco={scoppio,boati,evento,EVENTI,sorteggia,creste,gocce,pesca,contaUova,pozze,razzoM,vasoM,collaudo,scheda,TER,get guasti(){return guasti},get scala(){return scala},appendi,occhioni,CAPI,mem,passoGuida,KARATE,FUM,stBoss,mirino,AMB,piegaU,orme,caricaPelle,caricaHD,lancia,cartolina,tuorlo,get ris(){return G.ris},sfida,stile,rapitore,cavallo,CAPPELLI,metteCappello,camp,BAT,qualita,get qua(){return qua},get dpr(){return dpr},MOD,gallina,rex,morso,scena,cam,G,LIVELLI,mem,REG,oggetti,via,avvia,costruisci,apriMenu,zonaDopo,inf,get L(){return L},get LV(){return LV},get UOVA(){return UOVA},salta,anima,disegna,misura,mira:u=>G.bu=u};
-anima(.016);if(mem.gra!==2)caricaPelle();caricaTerreni().then(()=>{if(attivo)try{collaudo()}catch(e){}});$('gioca').disabled=false;$('gioca').textContent=sfida?'Accetto la sfida':'Scappa!';if(sfida)$('aiuto').textContent='Un amico ti sfida: '+quanto(sfida.m,sfida.v)+(sfida.m==='avventura'?' nel livello «'+LIVELLI[sfida.i].nome+'»':'')+'. Fai di meglio!';requestAnimationFrame(giroF);
+window.gioco={titolo,get sel(){return sel},get dopo(){return dopo},scoppio,boati,evento,EVENTI,sorteggia,creste,gocce,pesca,contaUova,pozze,razzoM,vasoM,collaudo,scheda,TER,get guasti(){return guasti},get scala(){return scala},appendi,occhioni,CAPI,mem,passoGuida,KARATE,FUM,stBoss,mirino,AMB,piegaU,orme,caricaPelle,caricaHD,lancia,cartolina,tuorlo,get ris(){return G.ris},sfida,stile,rapitore,cavallo,CAPPELLI,metteCappello,camp,BAT,qualita,get qua(){return qua},get dpr(){return dpr},MOD,gallina,rex,morso,scena,cam,G,LIVELLI,mem,REG,oggetti,via,avvia,costruisci,apriMenu,zonaDopo,inf,get L(){return L},get LV(){return LV},get UOVA(){return UOVA},salta,anima,disegna,misura,mira:u=>G.bu=u};
+anima(.016);if(mem.gra!==2)caricaPelle();caricaTerreni().then(()=>{if(attivo)try{collaudo()}catch(e){}});$('gioca').disabled=false;sel=proposto();titolo();if(sfida)$('aiuto').textContent='Un amico ti sfida: '+quanto(sfida.m,sfida.v)+(sfida.m==='avventura'?' nel mondo «'+LIVELLI[sfida.i].nome+'»':'')+'. Fai di meglio!';requestAnimationFrame(giroF);
 })();
 </script>
 </body></html>
